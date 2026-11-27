@@ -5,3 +5,4 @@ Initialized a dedicated repository on Arch Linux. Verified 12 logical CPUs, abou
 ## Phase 3 — Checked both sample scans. The telemetry review produced CWE-120 and CWE-134 diagnostics. The checked counterpart produced zero built-in diagnostics.
 ## Phase 5 — Parsed the signed fixture ELF and generated a CycloneDX manifest inventory. Exact-ID lookup returned the attributed NVD/EPSS/KEV snapshot. Full toolchain inventory needs Syft and Grype.
 ## Phase 6 — Recompiled the finite-domain C parser contract under UBSan. All 1,280 contract checks passed. The public API reads the resulting record.
+## Phase 7 — Seven software update scenarios passed with actual OpenSSL verification and image digest checks. Recorded decisions and simulated slot transitions are in reports/boot.json.

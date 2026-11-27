@@ -1,0 +1,89 @@
+{
+  "mode": "Deterministic software simulation with OpenSSL signature verification",
+  "results": [
+    {
+      "scenario": "valid",
+      "passed": true,
+      "decision": "confirmed",
+      "active_slot": "B",
+      "log": [
+        "Slot A confirmed at version 2.",
+        "Writing candidate to slot B.",
+        "Verified ECDSA signature and image digest.",
+        "Version check passed.",
+        "Trial boot in slot B.",
+        "Decision: confirmed. Active slot: B."
+      ]
+    },
+    {
+      "scenario": "tampered",
+      "passed": true,
+      "decision": "digest mismatch",
+      "active_slot": "A",
+      "log": [
+        "Slot A confirmed at version 2.",
+        "Writing candidate to slot B.",
+        "Decision: digest mismatch. Active slot: A."
+      ]
+    },
+    {
+      "scenario": "wrong-key",
+      "passed": true,
+      "decision": "signature rejected",
+      "active_slot": "A",
+      "log": [
+        "Slot A confirmed at version 2.",
+        "Writing candidate to slot B.",
+        "Decision: signature rejected. Active slot: A."
+      ]
+    },
+    {
+      "scenario": "unsigned",
+      "passed": true,
+      "decision": "missing signature",
+      "active_slot": "A",
+      "log": [
+        "Slot A confirmed at version 2.",
+        "Writing candidate to slot B.",
+        "Decision: missing signature. Active slot: A."
+      ]
+    },
+    {
+      "scenario": "rollback",
+      "passed": true,
+      "decision": "rollback rejected",
+      "active_slot": "A",
+      "log": [
+        "Slot A confirmed at version 2.",
+        "Writing candidate to slot B.",
+        "Decision: rollback rejected. Active slot: A."
+      ]
+    },
+    {
+      "scenario": "interrupted",
+      "passed": true,
+      "decision": "incomplete slot",
+      "active_slot": "A",
+      "log": [
+        "Slot A confirmed at version 2.",
+        "Writing candidate to slot B.",
+        "Decision: incomplete slot. Active slot: A."
+      ]
+    },
+    {
+      "scenario": "recovery",
+      "passed": true,
+      "decision": "reverted",
+      "active_slot": "A",
+      "log": [
+        "Slot A confirmed at version 2.",
+        "Writing candidate to slot B.",
+        "Verified ECDSA signature and image digest.",
+        "Version check passed.",
+        "Trial boot in slot B.",
+        "Confirmation deadline expired. Restoring slot A.",
+        "Decision: reverted. Active slot: A."
+      ]
+    }
+  ]
+}
