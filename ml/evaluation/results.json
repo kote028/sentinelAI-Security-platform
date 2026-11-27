@@ -1,0 +1,102 @@
+{
+  "checkpoint_sha256": "676053c79eb9a6f596f10cded14a72a094a09f6755a0f29a5f19cd385b520ae3",
+  "dataset": "Original paired C micro-functions",
+  "dataset_sha256": "0b21ed8f532f2319b548d7a12f31317744e79248738374aa7505afbfec3f87d7",
+  "duplicates_dropped": 1,
+  "models": {
+    "tfidf_logistic": {
+      "accuracy": 0.8,
+      "average_precision": 0.9666666666666666,
+      "confusion_matrix": [
+        [
+          4,
+          1
+        ],
+        [
+          1,
+          4
+        ]
+      ],
+      "f1": 0.8,
+      "false_positive_rate": 0.2,
+      "macro_f1": 0.8,
+      "median_inference_ms": 0.0176045,
+      "precision": 0.8,
+      "recall": 0.8,
+      "roc_auc": 0.9600000000000001
+    },
+    "xgboost": {
+      "accuracy": 0.6,
+      "average_precision": 0.7892857142857144,
+      "confusion_matrix": [
+        [
+          4,
+          1
+        ],
+        [
+          3,
+          2
+        ]
+      ],
+      "f1": 0.5,
+      "false_positive_rate": 0.2,
+      "macro_f1": 0.5833333333333333,
+      "median_inference_ms": 0.1016185,
+      "precision": 0.6666666666666666,
+      "recall": 0.4,
+      "roc_auc": 0.72
+    }
+  },
+  "scope": "Synthetic C functions; educational review signal, uncalibrated for real projects.",
+  "seed": 41,
+  "splits": {
+    "test": {
+      "n": 10,
+      "positives": 5,
+      "projects": [
+        "attribute",
+        "block",
+        "packet",
+        "port",
+        "sampling"
+      ]
+    },
+    "train": {
+      "n": 27,
+      "positives": 13,
+      "projects": [
+        "alignment",
+        "budget",
+        "counter",
+        "cursor",
+        "file",
+        "format",
+        "logging",
+        "move",
+        "multiply",
+        "parse",
+        "ratio",
+        "record",
+        "reserve",
+        "stream"
+      ]
+    },
+    "validation": {
+      "n": 10,
+      "positives": 5,
+      "projects": [
+        "allocation",
+        "bitmap",
+        "copy",
+        "serial",
+        "slots"
+      ]
+    }
+  },
+  "threshold": 0.5,
+  "versions": {
+    "numpy": "2.5.5",
+    "sklearn": "1.9.1",
+    "xgboost": "3.4.1"
+  }
+}
