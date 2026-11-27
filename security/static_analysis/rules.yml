@@ -1,0 +1,6 @@
+rules:
+  - id: review-unbounded-copy
+    languages: [c, cpp]
+    severity: WARNING
+    message: Verify destination capacity before copying strings.
+    pattern: strcpy($DST, $SRC)
