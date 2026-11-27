@@ -1,0 +1,13 @@
+{
+  "mode": "Recorded finite-domain C parser regression",
+  "checks": 1280,
+  "passed": true,
+  "duration_ms": 5.962,
+  "compiler": "gcc (GCC) 16.2.1 20260810",
+  "instrumentation": "UndefinedBehaviorSanitizer",
+  "recorded_at": "2026-11-27T17:04:14.990656+00:00",
+  "inputs": {
+    "parser.c": "ec66487bd161024b68a83ed05521cbd4fcc5e59f01d90d48768a06695e4d69d2",
+    "contract.c": "fcf1572d25564b5abeea73d9647ae8d4a2ea645d644e79dbe534b1e5d1cb0248"
+  }
+}

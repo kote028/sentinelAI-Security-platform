@@ -4,3 +4,4 @@ Initialized a dedicated repository on Arch Linux. Verified 12 logical CPUs, abou
 ## Phase 2 — Three identity and access tests passed. The initial SQLite migration applied. Isolated API tests exercised registration, refresh, guest separation, origin checks and request size limits.
 ## Phase 3 — Checked both sample scans. The telemetry review produced CWE-120 and CWE-134 diagnostics. The checked counterpart produced zero built-in diagnostics.
 ## Phase 5 — Parsed the signed fixture ELF and generated a CycloneDX manifest inventory. Exact-ID lookup returned the attributed NVD/EPSS/KEV snapshot. Full toolchain inventory needs Syft and Grype.
+## Phase 6 — Recompiled the finite-domain C parser contract under UBSan. All 1,280 contract checks passed. The public API reads the resulting record.
