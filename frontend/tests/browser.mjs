@@ -1,0 +1,66 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+});
+try {
+  const page = await browser.newPage({
+    viewport: { width: 1440, height: 1024 },
+    deviceScaleFactor: 1,
+  });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(process.env.FRONTEND_URL || "http://127.0.0.1:5173");
+  await page.getByRole("button", { name: "Open demo workspace" }).click();
+  await page.getByRole("heading", { name: "Security overview" }).waitFor();
+  await page
+    .getByRole("button", { name: "Unbounded string copy" })
+    .first()
+    .waitFor();
+  if (process.env.SCREENSHOT_PATH)
+    await page.screenshot({
+      path: process.env.SCREENSHOT_PATH,
+      fullPage: true,
+    });
+  await page
+    .getByRole("button", { name: "Unbounded string copy" })
+    .first()
+    .click();
+  await page.locator(".monaco-editor").waitFor();
+  const changed = page.waitForResponse(
+    (r) => r.request().method() === "PATCH" && r.status() === 200,
+  );
+  await page.getByLabel("Remediation status").selectOption("resolved");
+  await changed;
+  await page.getByRole("link", { name: "Reports", exact: true }).click();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: "JSON", exact: true }).first().click(),
+  ]);
+  assert.equal(await download.failure(), null);
+  await page.getByRole("link", { name: "Secure boot", exact: true }).click();
+  await page.getByRole("button", { name: "Run simulation" }).click();
+  await page.locator(".scenarios summary").first().click();
+  await page.getByText("Decision", { exact: true }).first().waitFor();
+  await page.getByRole("link", { name: "Source scanner", exact: true }).click();
+  await page.getByLabel("Source sample").selectOption("telemetry-checked");
+  await page.getByRole("button", { name: "Run scan", exact: true }).click();
+  await page.getByText("Scan complete.", { exact: false }).waitFor();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByLabel("Open navigation").click();
+  await page.getByRole("link", { name: "Overview", exact: true }).click();
+  await page.getByRole("heading", { name: "Security overview" }).waitFor();
+  assert.equal(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    ),
+    false,
+  );
+  assert.deepEqual(errors, []);
+  console.log(
+    "PASS guest scan, evidence inspection, remediation, report download, boot scenarios, second scan and mobile navigation.",
+  );
+} finally {
+  await browser.close();
+}
