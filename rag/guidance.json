@@ -1,0 +1,32 @@
+[
+  {
+    "title":"CWE-120 · Unchecked buffer copy",
+    "url":"https://cwe.mitre.org/data/definitions/120.html",
+    "keywords":"CWE-120 strcpy copy unsafe C function memory safety buffer overflow destination bounds size capacity repair",
+    "text":"An unchecked copy can exceed the destination buffer. Establish the available capacity, reserve space for the string terminator, and handle excess input before writing. Verify that the actual caller can provide more data than the buffer holds before confirming the finding."
+  },
+  {
+    "title":"CWE-134 · Externally controlled format string",
+    "url":"https://cwe.mitre.org/data/definitions/134.html",
+    "keywords":"CWE-134 printf format string unsafe function telemetry remediation label logging untrusted externally controlled",
+    "text":"A caller-controlled format argument gives input control over how a formatting function interprets its arguments. Keep the format constant and pass the input through a matching data argument. Trace the origin of the format argument to assess the finding."
+  },
+  {
+    "title":"MCUboot design · Upgrade and revert",
+    "url":"https://docs.mcuboot.com/design.html",
+    "keywords":"boot slot slots secure boot signature verify signed firmware A/B update confirmation recovery revert failed trial image",
+    "text":"MCUboot can validate a candidate image against a trusted verification key. Its test-upgrade flow allows an application to confirm a new image after a successful boot. An unconfirmed test image can cause a revert on the following boot when the configured upgrade strategy supports it."
+  },
+  {
+    "title":"MCUboot design · Downgrade prevention",
+    "url":"https://docs.mcuboot.com/design.html#downgrade-prevention",
+    "keywords":"anti-rollback rollback downgrade old older version security counter firmware update",
+    "text":"Rollback protection compares candidate version or security-counter information against a trusted minimum. The check and its persistence depend on the configured boot mode and platform. In this lab the minimum is simulated in software."
+  },
+  {
+    "title":"FIRST · Exploit Prediction Scoring System",
+    "url":"https://www.first.org/epss/",
+    "keywords":"prioritize prioritization priority triage EPSS probability risk rating score CVE exploit vulnerability",
+    "text":"EPSS estimates the probability of exploitation activity for a published CVE in the next 30 days. Pair the dated estimate with evidence about the affected asset, exposure and remediation cost when deciding priority."
+  }
+]

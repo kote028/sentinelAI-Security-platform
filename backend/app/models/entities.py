@@ -4,8 +4,10 @@ from sqlalchemy import String, Text, ForeignKey, JSON, Float, Integer, UniqueCon
 from sqlalchemy.orm import mapped_column as col, Mapped
 from backend.app.core.database import Base
 
+
 def key():
     return str(uuid.uuid4())
+
 
 class User(Base):
     __tablename__ = "users"
@@ -15,6 +17,7 @@ class User(Base):
     role: Mapped[str] = col(String(16))
     created: Mapped[float] = col(default=time.time)
 
+
 class LoginSession(Base):
     __tablename__ = "sessions"
     digest: Mapped[str] = col(String(64), primary_key=True)
@@ -23,6 +26,7 @@ class LoginSession(Base):
     expires: Mapped[float]
     refresh_expires: Mapped[float]
 
+
 class Project(Base):
     __tablename__ = "projects"
     id: Mapped[str] = col(String(36), primary_key=True, default=key)
@@ -30,23 +34,28 @@ class Project(Base):
     name: Mapped[str] = col(String(100))
     created: Mapped[float] = col(default=time.time)
 
+
 class Scan(Base):
     __tablename__ = "scans"
-    __table_args__ = (UniqueConstraint("project_id","slot"),)
+    __table_args__ = (UniqueConstraint("project_id", "slot"),)
     id: Mapped[str] = col(String(36), primary_key=True, default=key)
-    project_id: Mapped[str] = col(ForeignKey("projects.id", ondelete="CASCADE"), index=True)
+    project_id: Mapped[str] = col(
+        ForeignKey("projects.id", ondelete="CASCADE"), index=True
+    )
     slot: Mapped[int] = col(Integer)
     sample_id: Mapped[str] = col(String(100))
     created: Mapped[float] = col(default=time.time)
     duration_ms: Mapped[float] = col(Float)
     metadata_json: Mapped[dict] = col(JSON)
 
+
 class Finding(Base):
     __tablename__ = "findings"
     id: Mapped[str] = col(String(36), primary_key=True, default=key)
     scan_id: Mapped[str] = col(ForeignKey("scans.id", ondelete="CASCADE"), index=True)
-    status: Mapped[str] = col(String(20),default="open")
+    status: Mapped[str] = col(String(20), default="open")
     evidence_json: Mapped[dict] = col(JSON)
+
 
 class Audit(Base):
     __tablename__ = "audit_logs"

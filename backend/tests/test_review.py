@@ -1,0 +1,57 @@
+import pytest
+from security import lab
+
+
+def test_review_workflow(client):
+    client.post("/api/guest")
+    path = "/api/projects/" + client.get("/api/projects").json()[0]["id"]
+    sample = client.get("/api/samples").json()[0]["id"]
+    assert (
+        client.post(path + "/scans", json={"sample_id": "../../etc/passwd"}).status_code
+        == 422
+    )
+    scan = client.post(path + "/scans", json={"sample_id": sample}).json()
+    assert scan["prediction"]["threshold"] == 0.5
+    assert scan["sha256"] and len(scan["findings"]) >= 2
+    assert client.get(path + "/scans").json()[0] == scan
+    url = path + "/scans/" + scan["id"]
+    fpath = path + "/findings/" + scan["findings"][0]["id"]
+    assert (
+        client.patch(fpath, json={"status": "resolved"}).json()["status"] == "resolved"
+    )
+    assert client.get(url).json()["findings"][0]["status"] == "resolved"
+    for fmt, signature in [
+        ("pdf", b"%PDF"),
+        ("csv", b"sample"),
+        ("sarif", b"{"),
+        ("json", b"{"),
+    ]:
+        resp = client.get(url + "/report/" + fmt)
+        assert resp.content.startswith(signature)
+    client.post("/api/guest")
+    for route in [url, path + "/scans", url + "/report/pdf", path + "/lab/binary"]:
+        assert client.get(route).status_code == 404
+    assert client.patch(fpath, json={"status": "open"}).status_code == 404
+
+
+def test_research_api(client):
+    client.post("/api/guest")
+    path = "/api/projects/" + client.get("/api/projects").json()[0]["id"] + "/lab/"
+    assert all(x["passed"] for x in client.get(path + "boot").json()["results"])
+    assert client.get(path + "sbom").json()["components"]
+    assert client.get(path + "binary").json()["format"].startswith("ELF")
+    assert client.get(path + "parser").json()["checks"] > 0
+    assert client.get("/api/model").json()["models"]["tfidf_logistic"]
+    assert client.get("/api/intel/xyz").status_code == 422
+    assert client.get("/api/intel/CVE-2022-37434").json()["id"] == "CVE-2022-37434"
+    assert client.post("/api/assistant", json={"question": "anti-rollback"}).json()[
+        "citations"
+    ]
+    assert client.post("/api/inference", json={"sample_id": "telemetry"}).json()[
+        "label"
+    ] in {"review", "no_signal"}
+
+
+def test_sample_boundary():
+    with pytest.raises(ValueError):
+        lab.scan("../x")
