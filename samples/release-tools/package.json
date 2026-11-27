@@ -1,0 +1,9 @@
+{
+  "name": "sentinel-release-tools",
+  "version": "1.0.0",
+  "description": "Digest inspection for the bundled SentinelAI firmware fixture",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "bin": {"firmware-digest": "digest.mjs"}
+}
