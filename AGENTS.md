@@ -1,0 +1,1 @@
+Keep all measurements traceable to a command and an input. Use project-scoped queries for every private resource. Public analysis accepts server-owned sample IDs. Preserve the boundaries documented in SECURITY.md. Run the affected tests before committing.
