@@ -13,7 +13,7 @@ dev: migrate
 build:
 	cd frontend && npm run build
 test:
-	$(PY) -m pytest --cov=backend.app --cov-fail-under=80 backend/tests security firmware_lab ml/tests
+	$(PY) -m pytest --cov=backend.app --cov-fail-under=80 backend/tests security firmware_lab ml/tests rag
 	cd frontend && npm test
 lint:
 	.venv/bin/ruff check backend/app backend/tests
@@ -30,7 +30,7 @@ train:
 evaluate:
 	$(PY) -m json.tool ml/evaluation/results.json
 security-scan:
-	$(PY) -m pytest -q backend/tests security firmware_lab ml/tests
+	$(PY) -m pytest -q backend/tests security firmware_lab ml/tests rag
 	cd frontend && npm audit --omit=dev
 demo:
 	$(PYTHON) scripts/setup_env.py

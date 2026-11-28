@@ -26,3 +26,6 @@ Recorded a real dashboard screenshot, generated four assessment formats, publish
 The signed standalone Docker Compose CLI parsed the demo and offline research configurations. Docker Engine is absent. Attempting the system installation stopped at the administrator authentication boundary (`sudo: a password is required`). No system packages changed. The native production-path browser smoke test passed. Remote account access and deployment have not been authorized.
 
 Completed the optional CPU MiniLM/FAISS retrieval path and recorded 11 correct first citations on 12 authored questions, with four correct abstentions. Added private conversation persistence, registered reviewer grants, revocation and finding assignment.
+
+## Current checkpoint
+Phase 11 container execution and Phase 12 public verification remain open. Native QA passed 42 Python tests and 17 subtests with 2 research-dependency skips, 90.96% backend statement coverage, 9 PostgreSQL API tests, 6 frontend tests and the production browser journey. The optional retraining and semantic-inference tests also passed separately in their respective model environments.

@@ -360,14 +360,19 @@ export function Intelligence() {
   );
 }
 export function Assistant() {
-  const [q, setQ] = useState(""),
-    [history, setHistory] = useState<
-      {
-        q: string;
-        answer: string;
-        citations: { title: string; url: string }[];
-      }[]
-    >([]);
+  const [q, setQ] = useState("");
+  const conversation = useQuery({
+    queryKey: ["assistant-history"],
+    queryFn: () =>
+      api<
+        {
+          q: string;
+          answer: string;
+          citations: { title: string; url: string }[];
+        }[]
+      >("/assistant/history"),
+  });
+  const history = conversation.data ?? [];
   const ask = useMutation({
     mutationFn: (question: string) =>
       api<{ answer: string; citations: { title: string; url: string }[] }>(
@@ -375,8 +380,8 @@ export function Assistant() {
         "POST",
         { question },
       ),
-    onSuccess: (r, question) => {
-      setHistory((prev) => [...prev, { q: question, ...r }]);
+    onSuccess: () => {
+      conversation.refetch();
       setQ("");
     },
   });
@@ -394,6 +399,7 @@ export function Assistant() {
         </p>
       </div>
       <Panel title="Conversation">
+        <ErrorBox error={conversation.error} />
         {history.map(({ q: query, answer, citations }, i) => (
           <article key={i} className="conversation">
             <h3>{query}</h3>

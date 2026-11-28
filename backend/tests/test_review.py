@@ -71,3 +71,33 @@ def test_durable_queue(client, monkeypatch):
         path + "/comparison", params={"before": done["scan_id"], "after": done["scan_id"]}
     )
     assert comp.json()["counts"]["retained"] >= 2
+
+
+def test_explicit_reviewer_access(client):
+    owner = {"username": "projectlead", "password": "projectlead-sample-key"}
+    reviewer = {"username": "boardreview", "password": "boardreview-sample-key"}
+    reviewer_id = client.post("/api/register", json=reviewer).json()["id"]
+    client.post("/api/register", json=owner)
+    pid = client.post("/api/projects", json={"name": "Review team"}).json()["id"]
+    path = "/api/projects/" + pid
+    scan = client.post(path + "/scans", json={"sample_id": "telemetry"}).json()
+    fid = scan["findings"][0]["id"]
+    assignment = path + "/findings/" + fid + "/assignment"
+    assert client.put(assignment, json={"username": "boardreview"}).status_code == 422
+    assert client.post(path + "/members", json={"username": "boardreview"}).status_code == 201
+    client.post("/api/login", json=reviewer)
+    assert client.get(path + "/scans").status_code == 200
+    assert client.delete(path).status_code == 404
+    assert (
+        client.put(assignment, json={"username": "boardreview"}).json()["assignee_id"]
+        == reviewer_id
+    )
+    assert client.get(path + "/scans").json()[0]["findings"][0]["assignee_id"] == reviewer_id
+    client.post("/api/assistant", json={"question": "What is secure boot?"})
+    assert len(client.get("/api/assistant/history").json()) == 1
+    client.post("/api/login", json=owner)
+    assert client.get("/api/assistant/history").json() == []
+    assert client.delete(path + "/members/" + reviewer_id).status_code == 204
+    assert client.get(path + "/scans").json()[0]["findings"][0]["assignee_id"] is None
+    client.post("/api/login", json=reviewer)
+    assert client.get(path + "/scans").status_code == 404

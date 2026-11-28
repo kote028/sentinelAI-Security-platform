@@ -239,6 +239,7 @@ function Workspace({ user, signout }: { user: User; signout: () => void }) {
     [choice, choose] = useState(""),
     [sampleId, setSample] = useState(""),
     [projectName, setProjectName] = useState(""),
+    [reviewer, setReviewer] = useState(""),
     [open, setOpen] = useState(false);
   const [theme, setTheme] = useState(
       () => localStorage.getItem("sentinel-theme") || "dark",
@@ -276,6 +277,49 @@ function Workspace({ user, signout }: { user: User; signout: () => void }) {
   const remove = useMutation({
     mutationFn: (id: string) => api("/projects/" + id, "DELETE"),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["projects"] }),
+  });
+  const members = useQuery({
+    queryKey: ["reviewers", pid],
+    enabled:
+      !!pid &&
+      user.role === "member" &&
+      (page === "projects" || page === "finding"),
+    queryFn: () =>
+      api<{ id: string; username: string; owner: boolean }[]>(
+        "/projects/" + pid + "/members",
+      ),
+  });
+  const invite = useMutation({
+    mutationFn: () =>
+      api("/projects/" + pid + "/members", "POST", {
+        username: reviewer.trim(),
+      }),
+    onSuccess: () => {
+      setReviewer("");
+      members.refetch();
+    },
+  });
+  const revoke = useMutation({
+    mutationFn: (id: string) =>
+      api("/projects/" + pid + "/members/" + id, "DELETE"),
+    onSuccess: () => {
+      members.refetch();
+      qc.invalidateQueries({ queryKey: ["scans", pid] });
+    },
+  });
+  const assign = useMutation({
+    mutationFn: (id: string) =>
+      api<{ assignee_id: string | null }>(
+        "/projects/" + pid + "/findings/" + detail?.f.id + "/assignment",
+        "PUT",
+        { username: members.data?.find((m) => m.id === id)?.username ?? null },
+      ),
+    onSuccess: (r) => {
+      setDetail((prev) =>
+        prev ? { ...prev, f: { ...prev.f, assignee_id: r.assignee_id } } : null,
+      );
+      qc.invalidateQueries({ queryKey: ["scans", pid] });
+    },
   });
   const last = list.find((s) => s.sample_id === sample?.id);
   const run = useMutation({
@@ -467,6 +511,50 @@ function Workspace({ user, signout }: { user: User; signout: () => void }) {
                 </form>
                 <ErrorBox error={add.error} />
               </Panel>
+              {project && user.role === "member" && (
+                <Panel title={"Reviewers · " + project.name}>
+                  {project.can_manage && (
+                    <form
+                      className="inlineform"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        invite.mutate();
+                      }}
+                    >
+                      <input
+                        required
+                        value={reviewer}
+                        maxLength={48}
+                        onChange={(e) => setReviewer(e.target.value)}
+                        placeholder="Registered username"
+                        aria-label="Reviewer username"
+                      />
+                      <button disabled={invite.isPending}>
+                        Grant review access
+                      </button>
+                    </form>
+                  )}
+                  {members.data?.map((m) => (
+                    <div className="projectrow" key={m.id}>
+                      <span>
+                        {m.username}
+                        {m.owner ? " · Owner" : ""}
+                      </span>
+                      {!m.owner && project.can_manage && (
+                        <button
+                          disabled={revoke.isPending}
+                          onClick={() => revoke.mutate(m.id)}
+                        >
+                          Revoke access
+                        </button>
+                      )}
+                    </div>
+                  ))}
+                  <ErrorBox
+                    error={invite.error || revoke.error || members.error}
+                  />
+                </Panel>
+              )}
               <Panel title="Your projects">
                 {projects.data?.length ? (
                   projects.data.map((p) => (
@@ -483,7 +571,7 @@ function Workspace({ user, signout }: { user: User; signout: () => void }) {
                       </button>
                       <button
                         aria-label={"Delete " + p.name}
-                        disabled={remove.isPending}
+                        disabled={remove.isPending || p.can_manage === false}
                         onClick={() => {
                           if (
                             window.confirm(
@@ -639,7 +727,26 @@ function Workspace({ user, signout }: { user: User; signout: () => void }) {
                       ))}
                     </select>
                   </label>
-                  <ErrorBox error={patch.error} />
+                  {user.role === "member" && (
+                    <label>
+                      Assigned reviewer{" "}
+                      <select
+                        disabled={assign.isPending || members.isPending}
+                        value={detail.f.assignee_id ?? ""}
+                        onChange={(e) => assign.mutate(e.target.value)}
+                      >
+                        <option value="">Unassigned</option>
+                        {members.data?.map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.username}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  )}
+                  <ErrorBox
+                    error={patch.error || assign.error || members.error}
+                  />
                 </Panel>
                 <Panel title="Source location">
                   <Suspense fallback="Opening source…">

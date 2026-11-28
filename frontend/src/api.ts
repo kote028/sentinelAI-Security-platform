@@ -1,4 +1,5 @@
 export interface Project {
+  can_manage?: boolean;
   id: string;
   name: string;
 }
@@ -12,6 +13,7 @@ export interface Sample {
   source: string;
 }
 export interface Finding {
+  assignee_id?: string | null;
   id: string;
   rule: string;
   severity: string;

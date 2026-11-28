@@ -8,10 +8,10 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy import func, select
 
 from backend.app.api.auth import DB, Actor, digest
-from backend.app.api.projects import owned
+from backend.app.api.projects import accessible
 from backend.app.api.review import SampleSelection
 from backend.app.core.database import Session
-from backend.app.models.entities import LoginSession, Project, ScanJob
+from backend.app.models.entities import LoginSession, Project, ScanJob, User
 
 router = APIRouter(prefix="/api/projects/{pid}/jobs")
 
@@ -25,7 +25,7 @@ def status(db, pid, jid):
 
 @router.post("", status_code=202)
 def submit(pid: str, data: SampleSelection, user: Actor, db: DB):
-    owned(db, user, pid)
+    accessible(db, user, pid)
     if os.getenv("QUEUE_ENABLED") != "true":
         raise HTTPException(503, "Background worker disabled. Use the synchronous scans endpoint.")
     db.scalar(select(Project.id).where(Project.id == pid).with_for_update())
@@ -40,13 +40,13 @@ def submit(pid: str, data: SampleSelection, user: Actor, db: DB):
 
 @router.get("/{jid}")
 def get_job(pid: str, jid: str, user: Actor, db: DB):
-    owned(db, user, pid)
+    accessible(db, user, pid)
     return status(db, pid, jid)
 
 
 @router.get("/{jid}/events")
 def events(pid: str, jid: str, request: Request, user: Actor, db: DB):
-    owned(db, user, pid)
+    accessible(db, user, pid)
     initial = status(db, pid, jid)
     auth_digest = digest(request.cookies.get("session", ""))
     db.close()
@@ -64,6 +64,10 @@ def events(pid: str, jid: str, request: Request, user: Actor, db: DB):
             with Session() as reader:
                 session = reader.get(LoginSession, auth_digest)
                 if not session or session.expires <= time.time() or not reader.get(ScanJob, jid):
+                    return
+                try:
+                    accessible(reader, reader.get(User, session.user_id), pid)
+                except HTTPException:
                     return
                 data = status(reader, pid, jid)
 

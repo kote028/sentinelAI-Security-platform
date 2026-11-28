@@ -28,7 +28,7 @@ jobs:
         with: {python-version: "3.14"}
       - run: pip install -r backend/requirements.lock
       - run: ruff check backend/app backend/tests
-      - run: pytest -q --cov=backend.app --cov-fail-under=80 backend/tests security firmware_lab ml/tests
+      - run: pytest -q --cov=backend.app --cov-fail-under=80 backend/tests security firmware_lab ml/tests rag
         env:
           PYTHONPATH: .
           SENTINEL_TEST_DATABASE: postgresql+psycopg://postgres@localhost:5432/sentinel_test

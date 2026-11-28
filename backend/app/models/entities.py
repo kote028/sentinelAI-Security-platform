@@ -76,3 +76,24 @@ class ScanJob(Base):
     scan_id: Mapped[str | None] = col(ForeignKey("scans.id", ondelete="CASCADE"))
     created: Mapped[float] = col(default=time.time)
     message: Mapped[str | None] = col(String(120))
+
+
+class ProjectMember(Base):
+    __tablename__ = "project_members"
+    project_id: Mapped[str] = col(ForeignKey("projects.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[str] = col(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+
+
+class FindingAssignment(Base):
+    __tablename__ = "finding_assignments"
+    finding_id: Mapped[str] = col(ForeignKey("findings.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[str] = col(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+
+
+class AssistantTurn(Base):
+    __tablename__ = "assistant_turns"
+    id: Mapped[str] = col(String(36), primary_key=True, default=key)
+    user_id: Mapped[str] = col(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    question: Mapped[str] = col(String(1000))
+    answer: Mapped[dict] = col(JSON)
+    created: Mapped[float] = col(Float, default=time.time)

@@ -10,8 +10,15 @@ from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 
 from backend.app.api.auth import DB, Actor, Strict, audit
-from backend.app.api.projects import owned
-from backend.app.models.entities import Finding, Scan
+from backend.app.api.projects import accessible
+from backend.app.models.entities import (
+    AssistantTurn,
+    Finding,
+    FindingAssignment,
+    ProjectMember,
+    Scan,
+    User,
+)
 from backend.app.services.reports import export
 from ml.inference import predict
 from security import lab
@@ -34,19 +41,26 @@ class Question(Strict):
 
 
 def detail(db, s):
-    fs = db.scalars(select(Finding).where(Finding.scan_id == s.id).order_by(Finding.id))
+    fs = db.execute(
+        select(Finding, FindingAssignment.user_id)
+        .outerjoin(FindingAssignment)
+        .where(Finding.scan_id == s.id)
+        .order_by(Finding.id)
+    )
     return {
         "id": s.id,
         "sample_id": s.sample_id,
         "created_at": datetime.fromtimestamp(s.created, timezone.utc).isoformat(),
         "duration_ms": s.duration_ms,
         **s.metadata_json,
-        "findings": [{**f.evidence_json, "id": f.id, "status": f.status} for f in fs],
+        "findings": [
+            {**f.evidence_json, "id": f.id, "status": f.status, "assignee_id": uid} for f, uid in fs
+        ],
     }
 
 
 def stored(db, user, pid, sid):
-    owned(db, user, pid)
+    accessible(db, user, pid)
     s = db.scalar(select(Scan).where(Scan.id == sid, Scan.project_id == pid))
     if s is None:
         raise HTTPException(404, "Scan unavailable")
@@ -60,7 +74,7 @@ def samples(user: Actor):
 
 @router.post("/projects/{pid}/scans", status_code=201)
 def create(pid: str, data: SampleSelection, user: Actor, db: DB):
-    owned(db, user, pid)
+    accessible(db, user, pid)
     slot = (db.scalar(select(func.max(Scan.slot)).where(Scan.project_id == pid)) or 0) + 1
     if slot > (20 if user.role == "guest" else 100):
         raise HTTPException(429, "Scan quota reached")
@@ -98,7 +112,7 @@ def create(pid: str, data: SampleSelection, user: Actor, db: DB):
 
 @router.get("/projects/{pid}/scans")
 def history(pid: str, user: Actor, db: DB):
-    owned(db, user, pid)
+    accessible(db, user, pid)
     return [
         detail(db, s)
         for s in db.scalars(
@@ -114,7 +128,7 @@ def scan_detail(pid: str, sid: str, user: Actor, db: DB):
 
 @router.patch("/projects/{pid}/findings/{fid}")
 def update(pid: str, fid: str, data: Status, user: Actor, db: DB):
-    owned(db, user, pid)
+    accessible(db, user, pid)
     f = db.scalar(select(Finding).join(Scan).where(Scan.project_id == pid, Finding.id == fid))
     if not f:
         raise HTTPException(404, "Finding unavailable")
@@ -130,7 +144,7 @@ def report(pid: str, sid: str, fmt: Literal["json", "sarif", "pdf", "csv"], user
 
 @router.get("/projects/{pid}/lab/{name}")
 def laboratory(pid: str, name: Literal["boot", "sbom", "parser", "binary"], user: Actor, db: DB):
-    owned(db, user, pid)
+    accessible(db, user, pid)
     return {
         "boot": lab.boot,
         "sbom": lab.sbom,
@@ -171,8 +185,57 @@ def intelligence(cve: str, user: Actor):
 
 
 @router.post("/assistant")
-def assistant(data: Question, user: Actor):
-    return lab.assist(data.question)
+def assistant(data: Question, user: Actor, db: DB):
+    db.scalar(select(User.id).where(User.id == user.id).with_for_update())
+    count = db.scalar(select(func.count(AssistantTurn.id)).where(AssistantTurn.user_id == user.id))
+    if count >= 100:
+        raise HTTPException(429, "Conversation quota reached")
+    answer = lab.assist(data.question)
+    db.add(AssistantTurn(user_id=user.id, question=data.question, answer=answer))
+    return answer
+
+
+@router.get("/assistant/history")
+def conversation(user: Actor, db: DB):
+    turns = db.scalars(
+        select(AssistantTurn)
+        .where(AssistantTurn.user_id == user.id)
+        .order_by(AssistantTurn.created)
+    )
+    return [{"q": t.question, **t.answer} for t in turns]
+
+
+class Assignment(Strict):
+    username: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_.-]{3,48}$")
+
+
+@router.put("/projects/{pid}/findings/{fid}/assignment")
+def assign(pid: str, fid: str, data: Assignment, user: Actor, db: DB):
+    project = accessible(db, user, pid)
+    finding = db.scalar(
+        select(Finding)
+        .join(Scan)
+        .where(Scan.project_id == pid, Finding.id == fid)
+        .with_for_update()
+    )
+    if not finding:
+        raise HTTPException(404, "Finding unavailable")
+    existing = db.get(FindingAssignment, fid)
+    target = None
+    if data.username:
+        target = db.scalar(select(User).where(User.username == data.username.lower()))
+        if not target or (
+            target.id != project.owner and not db.get(ProjectMember, (pid, target.id))
+        ):
+            raise HTTPException(422, "Choose an existing project reviewer")
+        if existing:
+            existing.user_id = target.id
+        else:
+            db.add(FindingAssignment(finding_id=fid, user_id=target.id))
+    elif existing:
+        db.delete(existing)
+    audit(db, user, "finding.assignment", fid)
+    return {"finding_id": fid, "assignee_id": target.id if target else None}
 
 
 @router.get("/projects/{pid}/comparison")
