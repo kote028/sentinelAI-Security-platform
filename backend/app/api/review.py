@@ -178,3 +178,25 @@ def assistant(data: Question, user: Actor):
 @router.get("/projects/{pid}/comparison")
 def comparison(pid: str, before: str, after: str, user: Actor, db: DB):
     return compare_scans(stored(db, user, pid, before), stored(db, user, pid, after))
+
+
+class RiskContext(Strict):
+    criticality: float = Field(ge=0, le=1)
+    exposure: float = Field(ge=0, le=1)
+    confidence: float = Field(ge=0, le=1)
+
+
+@router.post("/intel/{cve}/priority")
+def prioritize(cve: str, context: RiskContext, user: Actor):
+    record = intelligence(cve, user)
+    return {
+        "id": record["id"],
+        "source_cvss": record.get("cvss"),
+        "sources": record["sources"],
+        "priority": risk_score(
+            cvss=record.get("cvss"),
+            epss=record.get("epss"),
+            kev=record.get("kev"),
+            **context.model_dump(),
+        ),
+    }

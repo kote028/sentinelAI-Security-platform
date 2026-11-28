@@ -12,6 +12,7 @@ initdb -D "$temp/data" --auth-local=trust --auth-host=reject --no-locale -E UTF8
 pg_ctl -D "$temp/data" -l "$temp/server.log" -o "-k $temp -c listen_addresses='' -p 55439" -w start >/dev/null
 createdb -h "$temp" -p 55439 sentinel_test
 export DATABASE_URL="postgresql+psycopg:///sentinel_test?host=$temp&port=55439"
+SENTINEL_RUNTIME_PASSWORD=temporary-local-test psql -v ON_ERROR_STOP=1 -h "$temp" -p 55439 -d sentinel_test -f infrastructure/init-runtime.sql >/dev/null
 .venv/bin/alembic upgrade head
 .venv/bin/alembic check
-SENTINEL_TEST_DATABASE="$DATABASE_URL" .venv/bin/python -m pytest -q backend/tests
+SENTINEL_TEST_DATABASE="postgresql+psycopg://sentinel_app@/sentinel_test?host=$temp&port=55439" .venv/bin/python -m pytest -q backend/tests

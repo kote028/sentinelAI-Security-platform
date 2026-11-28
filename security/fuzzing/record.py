@@ -16,7 +16,7 @@ def regressions():
     return json.loads(REPORT.read_text())
 
 
-def record():
+def record(output=REPORT):
     with tempfile.TemporaryDirectory() as tmp:
         files = [HERE / "parser.c", HERE / "contract.c"]
         binary = Path(tmp) / "contract"
@@ -50,7 +50,8 @@ def record():
             recorded_at=datetime.now(timezone.utc).isoformat(),
             inputs={f.name: hashlib.sha256(f.read_bytes()).hexdigest() for f in files},
         )
-        REPORT.write_text(json.dumps(result, indent=2) + "\n")
+        output.write_text(json.dumps(result, indent=2) + "\n")
+        return result
 
 
 if __name__ == "__main__":

@@ -15,3 +15,9 @@ Tested access-token expiration and refresh revocation, reviewed owner-scoped que
 
 ## Research follow-up
 Verified a genuine Syft 1.57.2 CycloneDX inventory and Cppcheck 2.22.0 on the bundled target. All three bare-metal Cortex-M3 QEMU signature scenarios passed twice with fresh keys. Seven host-side A/B simulation scenarios are separate from this evidence. Fine-tuned CodeBERT for three epochs on CPU and measured F1 0.00 on the internal and external test sets at threshold 0.5.
+
+## Phase 11 — packaging
+Added demo and offline research Docker profiles, health checks, a restricted SQL runtime role, local HTTPS deployment instructions, and a release workflow gated by tests and production approval. Docker Compose v5.8.0 validated the service definitions. Application-level smoke tests used the production Nginx configuration and built assets. Container startup must be checked against a running Docker Engine.
+
+## Phase 12 — portfolio evidence
+Recorded a real dashboard screenshot, generated four assessment formats, published measured service timings and documented the actual QEMU and model outcomes. Verified the NIST archive SHA-256 and reproduced all 12 original extraction records. Public hosting requires explicit authorization and a deployment target.

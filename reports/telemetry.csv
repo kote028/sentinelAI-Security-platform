@@ -1,0 +1,3 @@
+sample,scan_id,rule,severity,cwe,line,evidence,origin,confidence,remediation,status
+telemetry,990556c5-3515-45a4-8827-b75b2c44b6bd,Variable format string,medium,CWE-134,8,printf(display);,SentinelAI rules,0.75,"Pass a fixed format string such as ""%s"" and provide the text as data.",open
+telemetry,990556c5-3515-45a4-8827-b75b2c44b6bd,Unbounded string copy,high,CWE-120,7,"strcpy(display, label);",SentinelAI rules,0.75,"Validate the source length against the destination capacity, including its terminator.",open

@@ -1,0 +1,39 @@
+{
+  "utc": "2026-11-28T08:31:50.736852+00:00",
+  "machine": "x86_64",
+  "python": "3.14.10",
+  "source_sha256": "8c38451dc88d6a01eb1184db771f187f13b523e7b99181e07b1b626f56b1f88e",
+  "available_tools": {
+    "cppcheck": true,
+    "semgrep": false,
+    "clang-tidy": false,
+    "openssl": true
+  },
+  "measurements": {
+    "static_telemetry": {
+      "runs": 20,
+      "median_ms": 12.5918,
+      "max_ms": 16.1661
+    },
+    "baseline_telemetry": {
+      "runs": 100,
+      "median_ms": 0.0232,
+      "max_ms": 0.0588
+    },
+    "boot_seven_scenarios": {
+      "runs": 10,
+      "median_ms": 35.3624,
+      "max_ms": 39.819
+    },
+    "binary_fixture": {
+      "runs": 50,
+      "median_ms": 0.2066,
+      "max_ms": 0.2605
+    },
+    "sbom_snapshot": {
+      "runs": 50,
+      "median_ms": 0.0438,
+      "max_ms": 0.2952
+    }
+  }
+}

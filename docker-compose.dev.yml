@@ -1,0 +1,5 @@
+services:
+  api:
+    environment:
+      COOKIE_SECURE: "false"
+      PUBLIC_ORIGIN: http://localhost:8080

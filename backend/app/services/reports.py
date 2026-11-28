@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from xml.sax.saxutils import escape
 
 from fastapi.responses import Response
+from reportlab.graphics.shapes import Drawing, Rect, String
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import mm
@@ -87,7 +88,7 @@ def export(scan, fmt):
         media = "application/sarif+json"
     else:
         out = io.BytesIO()
-        doc = SimpleDocTemplate(out, title="SentinelAI security assessment")
+        doc = SimpleDocTemplate(out, title="SentinelAI security assessment", author="SentinelAI")
         styles = getSampleStyleSheet()
 
         def p(value, style="BodyText"):
@@ -107,6 +108,40 @@ def export(scan, fmt):
             p("Review signal: " + scan["prediction"]["label"]),
         ]
         if counts:
+            shades = {
+                "critical": "#c74458",
+                "high": "#c86920",
+                "medium": "#9c820a",
+                "low": "#4380a9",
+                "info": "#687783",
+            }
+            chart = Drawing(320, 25)
+            cursor = 0
+            for level in shades:
+                if count := counts.get(level):
+                    width = 320 * count / len(findings)
+                    chart.add(
+                        Rect(
+                            cursor,
+                            0,
+                            width,
+                            20,
+                            fillColor=colors.HexColor(shades[level]),
+                            strokeWidth=0,
+                        )
+                    )
+                    if width >= 40:
+                        chart.add(
+                            String(
+                                cursor + 4,
+                                6,
+                                f"{level} {count}",
+                                fontSize=8,
+                                fillColor=colors.white,
+                            )
+                        )
+                    cursor += width
+            story.extend([Spacer(1, 3 * mm), chart])
             table = Table(
                 [["Severity", "Suspected findings"], *sorted(counts.items())],
                 colWidths=[60 * mm, 60 * mm],

@@ -1,0 +1,13 @@
+services:
+  laboratory:
+    build:
+      context: .
+      dockerfile: infrastructure/research.Dockerfile
+    network_mode: none
+    read_only: true
+    tmpfs: ["/tmp:rw,exec,nosuid,nodev,size=256m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 2.0
+    pids_limit: 128
