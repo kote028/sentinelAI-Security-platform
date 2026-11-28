@@ -1,0 +1,18 @@
+[
+  ["Which risk arises when I copy an arbitrary label into a fixed-size C array?", "CWE-120 · Unchecked buffer copy"],
+  ["How should I log device input when calling printf?", "CWE-134 · Externally controlled format string"],
+  ["What does the bootloader do if a trial firmware release never confirms its status?", "MCUboot design · Upgrade and revert"],
+  ["Why would a device refuse an authentic update carrying an older security counter?", "MCUboot design · Downgrade prevention"],
+  ["Where can I look up the likelihood of exploitation over the next month?", "FIRST · Exploit Prediction Scoring System"],
+  ["How does measured boot provide evidence for remote attestation?", "MCUboot design · Measured boot"],
+  ["What must I count in the capacity of a null-terminated C string?", "SEI CERT C · String storage"],
+  ["What validation belongs between a protocol parser and its caller?", "OWASP · Input validation"],
+  ["Where should our RTOS team start a Zephyr secure coding review?", "Zephyr · Secure coding"],
+  ["Is every firmware build that includes zlib affected by CVE-2022-37434?", "NVD · CVE-2022-37434 applicability"],
+  ["How does a bootloader detect an unconfirmed upgrade?", "MCUboot design · Upgrade and revert"],
+  ["How many days until the probability modeled by EPSS expires?", "FIRST · Exploit Prediction Scoring System"],
+  ["Who won the last Olympic marathon?", null],
+  ["Give me a birthday cake recipe.", null],
+  ["Which constellation contains Vega?", null],
+  ["What is the weather forecast for tomorrow?", null]
+]

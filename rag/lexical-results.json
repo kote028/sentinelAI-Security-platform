@@ -1,0 +1,124 @@
+{
+  "mode": "Local extractive retrieval",
+  "recorded_at": "2026-11-28T08:36:26.227387+00:00",
+  "corpus_sha256": "f56d6c382bb04555721a2106d9e83552e7545bd1276e87298a87a36fb4283b42",
+  "questions_sha256": "8457d872f9fb7df6a3940c1e46bdd560a21ee269c354551b51720d0330d9b540",
+  "top1_correct": 12,
+  "answerable": 12,
+  "correct_abstentions": 4,
+  "unanswerable": 4,
+  "cases": [
+    {
+      "question": "Which risk arises when I copy an arbitrary label into a fixed-size C array?",
+      "expected": "CWE-120 · Unchecked buffer copy",
+      "retrieved": "CWE-120 · Unchecked buffer copy",
+      "correct": true,
+      "latency_ms": 0.444
+    },
+    {
+      "question": "How should I log device input when calling printf?",
+      "expected": "CWE-134 · Externally controlled format string",
+      "retrieved": "CWE-134 · Externally controlled format string",
+      "correct": true,
+      "latency_ms": 0.019
+    },
+    {
+      "question": "What does the bootloader do if a trial firmware release never confirms its status?",
+      "expected": "MCUboot design · Upgrade and revert",
+      "retrieved": "MCUboot design · Upgrade and revert",
+      "correct": true,
+      "latency_ms": 0.015
+    },
+    {
+      "question": "Why would a device refuse an authentic update carrying an older security counter?",
+      "expected": "MCUboot design · Downgrade prevention",
+      "retrieved": "MCUboot design · Downgrade prevention",
+      "correct": true,
+      "latency_ms": 0.013
+    },
+    {
+      "question": "Where can I look up the likelihood of exploitation over the next month?",
+      "expected": "FIRST · Exploit Prediction Scoring System",
+      "retrieved": "FIRST · Exploit Prediction Scoring System",
+      "correct": true,
+      "latency_ms": 0.012
+    },
+    {
+      "question": "How does measured boot provide evidence for remote attestation?",
+      "expected": "MCUboot design · Measured boot",
+      "retrieved": "MCUboot design · Measured boot",
+      "correct": true,
+      "latency_ms": 0.011
+    },
+    {
+      "question": "What must I count in the capacity of a null-terminated C string?",
+      "expected": "SEI CERT C · String storage",
+      "retrieved": "SEI CERT C · String storage",
+      "correct": true,
+      "latency_ms": 0.012
+    },
+    {
+      "question": "What validation belongs between a protocol parser and its caller?",
+      "expected": "OWASP · Input validation",
+      "retrieved": "OWASP · Input validation",
+      "correct": true,
+      "latency_ms": 0.011
+    },
+    {
+      "question": "Where should our RTOS team start a Zephyr secure coding review?",
+      "expected": "Zephyr · Secure coding",
+      "retrieved": "Zephyr · Secure coding",
+      "correct": true,
+      "latency_ms": 0.012
+    },
+    {
+      "question": "Is every firmware build that includes zlib affected by CVE-2022-37434?",
+      "expected": "NVD · CVE-2022-37434 applicability",
+      "retrieved": "NVD · CVE-2022-37434 applicability",
+      "correct": true,
+      "latency_ms": 0.012
+    },
+    {
+      "question": "How does a bootloader detect an unconfirmed upgrade?",
+      "expected": "MCUboot design · Upgrade and revert",
+      "retrieved": "MCUboot design · Upgrade and revert",
+      "correct": true,
+      "latency_ms": 0.009
+    },
+    {
+      "question": "How many days until the probability modeled by EPSS expires?",
+      "expected": "FIRST · Exploit Prediction Scoring System",
+      "retrieved": "FIRST · Exploit Prediction Scoring System",
+      "correct": true,
+      "latency_ms": 0.01
+    },
+    {
+      "question": "Who won the last Olympic marathon?",
+      "expected": null,
+      "retrieved": null,
+      "correct": true,
+      "latency_ms": 0.008
+    },
+    {
+      "question": "Give me a birthday cake recipe.",
+      "expected": null,
+      "retrieved": null,
+      "correct": true,
+      "latency_ms": 0.008
+    },
+    {
+      "question": "Which constellation contains Vega?",
+      "expected": null,
+      "retrieved": null,
+      "correct": true,
+      "latency_ms": 0.007
+    },
+    {
+      "question": "What is the weather forecast for tomorrow?",
+      "expected": null,
+      "retrieved": null,
+      "correct": true,
+      "latency_ms": 0.007
+    }
+  ]
+}

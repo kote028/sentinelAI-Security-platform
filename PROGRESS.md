@@ -21,3 +21,8 @@ Added demo and offline research Docker profiles, health checks, a restricted SQL
 
 ## Phase 12 — portfolio evidence
 Recorded a real dashboard screenshot, generated four assessment formats, published measured service timings and documented the actual QEMU and model outcomes. Verified the NIST archive SHA-256 and reproduced all 12 original extraction records. Public hosting requires explicit authorization and a deployment target.
+
+## Deployment preflight and follow-up
+The signed standalone Docker Compose CLI parsed the demo and offline research configurations. Docker Engine is absent. Attempting the system installation stopped at the administrator authentication boundary (`sudo: a password is required`). No system packages changed. The native production-path browser smoke test passed. Remote account access and deployment have not been authorized.
+
+Completed the optional CPU MiniLM/FAISS retrieval path and recorded 11 correct first citations on 12 authored questions, with four correct abstentions. Added private conversation persistence, registered reviewer grants, revocation and finding assignment.
