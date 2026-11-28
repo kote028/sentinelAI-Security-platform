@@ -1,7 +1,8 @@
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import Field
-from sqlalchemy import select, func
-from backend.app.api.auth import Actor, DB, Strict, audit
+from sqlalchemy import func, select
+
+from backend.app.api.auth import DB, Actor, Strict, audit
 from backend.app.models.entities import Project
 
 router = APIRouter(prefix="/api/projects")
@@ -12,9 +13,7 @@ class Name(Strict):
 
 
 def owned(db, user, pid):
-    project = db.scalar(
-        select(Project).where(Project.owner == user.id, Project.id == pid)
-    )
+    project = db.scalar(select(Project).where(Project.owner == user.id, Project.id == pid))
     if not project:
         raise HTTPException(404, "Project unavailable")
     return project

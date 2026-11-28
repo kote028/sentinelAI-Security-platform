@@ -9,3 +9,9 @@ Initialized a dedicated repository on Arch Linux. Verified 12 logical CPUs, abou
 ## Phase 8 — Integrated cited extractive retrieval, CPU inference, per-project evidence and four assessment formats. Six API tests passed including cross-tenant report denial and checking actual PDF bytes.
 ## Phase 4 — Trained two models twice on grouped owned fixtures. Byte-identical checkpoints reproduced. Internal logistic F1 0.80 on ten functions. Frozen model missed all five positives among eleven external Juliet functions. Five ML tests passed. CodeBERT pipeline supplied without trained weights.
 ## Phase 9 — React production build, three component tests and a Chromium user journey passed. Captured docs/dashboard.png from the running app. The journey included scan creation, evidence, remediation, report download, boot verification and mobile navigation.
+
+## Phase 10 — hardening and research verification
+Tested access-token expiration and refresh revocation, reviewed owner-scoped queue events, implemented read-only local source ZIP and raw image inspection, and verified migration parity. A second PostgreSQL migration adds durable task claims. Eight PostgreSQL API tests passed. The production proxy plus built frontend passed the real Chromium workflow, including member refresh.
+
+## Research follow-up
+Verified a genuine Syft 1.57.2 CycloneDX inventory and Cppcheck 2.22.0 on the bundled target. All three bare-metal Cortex-M3 QEMU signature scenarios passed twice with fresh keys. Seven host-side A/B simulation scenarios are separate from this evidence. Fine-tuned CodeBERT for three epochs on CPU and measured F1 0.00 on the internal and external test sets at threshold 0.5.

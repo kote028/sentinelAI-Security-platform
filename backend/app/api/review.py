@@ -3,16 +3,19 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Literal
+
 from fastapi import APIRouter, HTTPException
 from pydantic import Field
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
-from backend.app.api.auth import Actor, DB, Strict, audit
+
+from backend.app.api.auth import DB, Actor, Strict, audit
 from backend.app.api.projects import owned
 from backend.app.models.entities import Finding, Scan
 from backend.app.services.reports import export
 from ml.inference import predict
 from security import lab
+from security.vulnerability_intelligence.risk import compare_scans, risk_score
 
 router = APIRouter(prefix="/api")
 ROOT = Path(__file__).resolve().parents[3]
@@ -58,9 +61,7 @@ def samples(user: Actor):
 @router.post("/projects/{pid}/scans", status_code=201)
 def create(pid: str, data: SampleSelection, user: Actor, db: DB):
     owned(db, user, pid)
-    slot = (
-        db.scalar(select(func.max(Scan.slot)).where(Scan.project_id == pid)) or 0
-    ) + 1
+    slot = (db.scalar(select(func.max(Scan.slot)).where(Scan.project_id == pid)) or 0) + 1
     if slot > (20 if user.role == "guest" else 100):
         raise HTTPException(429, "Scan quota reached")
     start = time.perf_counter()
@@ -114,9 +115,7 @@ def scan_detail(pid: str, sid: str, user: Actor, db: DB):
 @router.patch("/projects/{pid}/findings/{fid}")
 def update(pid: str, fid: str, data: Status, user: Actor, db: DB):
     owned(db, user, pid)
-    f = db.scalar(
-        select(Finding).join(Scan).where(Scan.project_id == pid, Finding.id == fid)
-    )
+    f = db.scalar(select(Finding).join(Scan).where(Scan.project_id == pid, Finding.id == fid))
     if not f:
         raise HTTPException(404, "Finding unavailable")
     f.status = data.status
@@ -125,16 +124,12 @@ def update(pid: str, fid: str, data: Status, user: Actor, db: DB):
 
 
 @router.get("/projects/{pid}/scans/{sid}/report/{fmt}")
-def report(
-    pid: str, sid: str, fmt: Literal["json", "sarif", "pdf", "csv"], user: Actor, db: DB
-):
+def report(pid: str, sid: str, fmt: Literal["json", "sarif", "pdf", "csv"], user: Actor, db: DB):
     return export(stored(db, user, pid, sid), fmt)
 
 
 @router.get("/projects/{pid}/lab/{name}")
-def laboratory(
-    pid: str, name: Literal["boot", "sbom", "parser", "binary"], user: Actor, db: DB
-):
+def laboratory(pid: str, name: Literal["boot", "sbom", "parser", "binary"], user: Actor, db: DB):
     owned(db, user, pid)
     return {
         "boot": lab.boot,
@@ -146,20 +141,31 @@ def laboratory(
 
 @router.get("/model")
 def model(user: Actor):
-    return json.loads((ROOT / "ml/evaluation/results.json").read_text())
+    directory = ROOT / "ml/evaluation"
+    report = json.loads((directory / "results.json").read_text())
+    encoder = json.loads((directory / "codebert.json").read_text())
+    report["models"]["codebert"] = encoder["test"]
+    report["external_juliet"] = json.loads((directory / "juliet.json").read_text())
+    report["external_codebert"] = encoder["transfer"]
+    report["encoder_training"] = encoder["history"]
+    return report
 
 
 @router.post("/inference")
 def inference(data: SampleSelection, user: Actor):
-    return predict(
-        next(s["source"] for s in lab.samples() if s["id"] == data.sample_id)
-    )
+    return predict(next(s["source"] for s in lab.samples() if s["id"] == data.sample_id))
 
 
 @router.get("/intel/{cve}")
 def intelligence(cve: str, user: Actor):
     try:
-        return lab.intelligence(cve)
+        record = lab.intelligence(cve)
+        return {
+            **record,
+            "triage": risk_score(
+                cvss=record.get("cvss"), epss=record.get("epss"), kev=record.get("kev")
+            ),
+        }
     except ValueError:
         raise HTTPException(422, "Use an exact CVE identifier") from None
 
@@ -167,3 +173,8 @@ def intelligence(cve: str, user: Actor):
 @router.post("/assistant")
 def assistant(data: Question, user: Actor):
     return lab.assist(data.question)
+
+
+@router.get("/projects/{pid}/comparison")
+def comparison(pid: str, before: str, after: str, user: Actor, db: DB):
+    return compare_scans(stored(db, user, pid, before), stored(db, user, pid, after))

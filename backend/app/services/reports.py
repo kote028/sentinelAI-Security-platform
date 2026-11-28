@@ -4,11 +4,12 @@ import json
 from collections import Counter
 from datetime import datetime, timezone
 from xml.sax.saxutils import escape
+
 from fastapi.responses import Response
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import mm
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 
 def export(scan, fmt):
@@ -44,8 +45,7 @@ def export(scan, fmt):
             writer.writerow(
                 [
                     "'" + v
-                    if isinstance(v, str)
-                    and v.startswith(("=", "+", "-", "@", "\t", "\r"))
+                    if isinstance(v, str) and v.startswith(("=", "+", "-", "@", "\t", "\r"))
                     else v
                     for v in cells
                 ]
@@ -137,7 +137,5 @@ def export(scan, fmt):
     return Response(
         content,
         media_type=media,
-        headers={
-            "Content-Disposition": f'attachment; filename="sentinel-{scan["id"]}.{fmt}"'
-        },
+        headers={"Content-Disposition": f'attachment; filename="sentinel-{scan["id"]}.{fmt}"'},
     )

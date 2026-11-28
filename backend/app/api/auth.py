@@ -3,15 +3,17 @@ import os
 import secrets
 import time
 from typing import Annotated
+
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
-from sqlalchemy import select, delete
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from backend.app.models.entities import Audit, LoginSession, Project, User
+
 from backend.app.core.database import database
+from backend.app.models.entities import Audit, LoginSession, Project, User
 
 router = APIRouter(prefix="/api")
 DB = Annotated[Session, Depends(database)]
@@ -61,9 +63,7 @@ def issue(db, user, response):
     )
     response.set_cookie("session", token, max_age=ttl, path="/api", **opts)
     if not guest:
-        response.set_cookie(
-            "refresh", refresh, max_age=604800, path="/api/refresh", **opts
-        )
+        response.set_cookie("refresh", refresh, max_age=604800, path="/api", **opts)
     return profile(user)
 
 
@@ -79,9 +79,7 @@ Actor = Annotated[User, Depends(current)]
 
 @router.post("/guest", status_code=201)
 def guest(db: DB, response: Response):
-    db.execute(
-        delete(User).where(User.role == "guest", User.created < time.time() - 3600)
-    )
+    db.execute(delete(User).where(User.role == "guest", User.created < time.time() - 3600))
     db.execute(delete(LoginSession).where(LoginSession.refresh_expires < time.time()))
     user = User(username="guest-" + secrets.token_hex(12), role="guest")
     db.add(user)
@@ -145,14 +143,34 @@ def refresh(request: Request, response: Response, db: DB):
 def logout(request: Request, response: Response, db: DB):
     db.execute(
         delete(LoginSession).where(
-            LoginSession.digest == digest(request.cookies.get("session", ""))
+            (LoginSession.digest == digest(request.cookies.get("session", "")))
+            | (LoginSession.refresh_digest == digest(request.cookies.get("refresh", "")))
         )
     )
     response.delete_cookie("session", path="/api")
-    response.delete_cookie("refresh", path="/api/refresh")
+    response.delete_cookie("refresh", path="/api")
     return {"signed_out": True}
 
 
 @router.get("/me")
 def me(user: Actor):
+    return profile(user)
+
+
+class ProfileUpdate(Strict):
+    username: str = Field(pattern=r"^[A-Za-z0-9_.-]{3,48}$")
+
+
+@router.patch("/me")
+def edit_profile(data: ProfileUpdate, user: Actor, db: DB):
+    if user.role != "member":
+        raise HTTPException(403, "A registered account is required")
+    if data.username.lower().startswith("guest-"):
+        raise HTTPException(422, "Reserved username")
+    user.username = data.username.lower()
+    try:
+        db.flush()
+    except IntegrityError:
+        raise HTTPException(409, "Username unavailable") from None
+    audit(db, user, "profile.updated")
     return profile(user)

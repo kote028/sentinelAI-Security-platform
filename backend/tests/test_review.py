@@ -1,4 +1,5 @@
 import pytest
+
 from security import lab
 
 
@@ -6,19 +7,14 @@ def test_review_workflow(client):
     client.post("/api/guest")
     path = "/api/projects/" + client.get("/api/projects").json()[0]["id"]
     sample = client.get("/api/samples").json()[0]["id"]
-    assert (
-        client.post(path + "/scans", json={"sample_id": "../../etc/passwd"}).status_code
-        == 422
-    )
+    assert client.post(path + "/scans", json={"sample_id": "../../etc/passwd"}).status_code == 422
     scan = client.post(path + "/scans", json={"sample_id": sample}).json()
     assert scan["prediction"]["threshold"] == 0.5
     assert scan["sha256"] and len(scan["findings"]) >= 2
     assert client.get(path + "/scans").json()[0] == scan
     url = path + "/scans/" + scan["id"]
     fpath = path + "/findings/" + scan["findings"][0]["id"]
-    assert (
-        client.patch(fpath, json={"status": "resolved"}).json()["status"] == "resolved"
-    )
+    assert client.patch(fpath, json={"status": "resolved"}).json()["status"] == "resolved"
     assert client.get(url).json()["findings"][0]["status"] == "resolved"
     for fmt, signature in [
         ("pdf", b"%PDF"),
@@ -44,14 +40,34 @@ def test_research_api(client):
     assert client.get("/api/model").json()["models"]["tfidf_logistic"]
     assert client.get("/api/intel/xyz").status_code == 422
     assert client.get("/api/intel/CVE-2022-37434").json()["id"] == "CVE-2022-37434"
-    assert client.post("/api/assistant", json={"question": "anti-rollback"}).json()[
-        "citations"
-    ]
-    assert client.post("/api/inference", json={"sample_id": "telemetry"}).json()[
-        "label"
-    ] in {"review", "no_signal"}
+    assert client.post("/api/assistant", json={"question": "anti-rollback"}).json()["citations"]
+    assert client.post("/api/inference", json={"sample_id": "telemetry"}).json()["label"] in {
+        "review",
+        "no_signal",
+    }
 
 
 def test_sample_boundary():
     with pytest.raises(ValueError):
         lab.scan("../x")
+
+
+def test_durable_queue(client, monkeypatch):
+    from backend.app.workers.queue import process_one
+
+    client.post("/api/guest")
+    path = "/api/projects/" + client.get("/api/projects").json()[0]["id"]
+    assert client.post(path + "/jobs", json={"sample_id": "telemetry"}).status_code == 503
+    monkeypatch.setenv("QUEUE_ENABLED", "true")
+    job = client.post(path + "/jobs", json={"sample_id": "telemetry"}).json()
+    assert job["state"] == "queued"
+    assert process_one()
+    assert not process_one()
+    done = client.get(path + "/jobs/" + job["id"]).json()
+    assert done["state"] == "completed" and done["scan_id"]
+    events = client.get(path + "/jobs/" + job["id"] + "/events").text
+    assert "completed" in events
+    comp = client.get(
+        path + "/comparison", params={"before": done["scan_id"], "after": done["scan_id"]}
+    )
+    assert comp.json()["counts"]["retained"] >= 2

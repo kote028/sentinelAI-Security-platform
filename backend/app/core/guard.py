@@ -1,14 +1,16 @@
 """Bound public traffic before FastAPI parses request bodies."""
 
 import json
+import logging
 import os
 import time
-import logging
-from collections import OrderedDict, deque
+from collections import Counter, OrderedDict, deque
 from urllib.parse import urlsplit
+
 from starlette.responses import JSONResponse
 
-logger = logging.getLogger("sentinel.requests")
+logger = logging.getLogger("uvicorn.error.sentinel")
+responses = Counter()
 
 
 class Guard:
@@ -38,9 +40,7 @@ class Guard:
         ip = (scope.get("client") or ("unknown",))[0]
 
         async def reject(code, message):
-            await JSONResponse({"detail": message}, status_code=code)(
-                scope, receive, send
-            )
+            await JSONResponse({"detail": message}, status_code=code)(scope, receive, send)
 
         if path != "/api/health" and self.limited((ip, "all"), 180):
             return await reject(429, "Request limit reached. Retry in one minute.")
@@ -50,8 +50,7 @@ class Guard:
             if origin and (
                 origin != expected
                 if expected
-                else urlsplit(origin).netloc
-                != headers.get(b"host", b"").decode("latin1")
+                else urlsplit(origin).netloc != headers.get(b"host", b"").decode("latin1")
             ):
                 return await reject(403, "Unrecognized origin")
             if headers.get(b"sec-fetch-site") == b"cross-site":
@@ -84,6 +83,7 @@ class Guard:
 
         async def secured(message):
             if message["type"] == "http.response.start":
+                responses[message["status"]] += 1
                 message["headers"] += [
                     (b"x-content-type-options", b"nosniff"),
                     (b"referrer-policy", b"no-referrer"),
