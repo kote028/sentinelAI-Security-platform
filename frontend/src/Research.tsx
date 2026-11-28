@@ -94,43 +94,89 @@ function BootTrace({ value }: { value: Value }) {
     </>
   );
 }
-function ModelResults({ value }: { value: Value }) {
+function ExternalRecall({
+  result,
+  name,
+}: {
+  result: Value | undefined;
+  name: string;
+}) {
+  if (
+    !result ||
+    !records(result) ||
+    !result.metrics ||
+    !records(result.metrics)
+  )
+    return null;
+  const matrix = result.metrics.confusion_matrix;
+  if (!Array.isArray(matrix) || !Array.isArray(matrix[1])) return null;
+  const [missed, detected] = matrix[1];
+  if (typeof missed !== "number" || typeof detected !== "number") return null;
+  return (
+    <p>
+      <strong>{name}</strong> detected{" "}
+      <strong>
+        {detected} / {detected + missed}
+      </strong>{" "}
+      labeled positive functions.
+    </p>
+  );
+}
+const modelNames: Record<string, string> = {
+  tfidf_logistic: "TF-IDF + logistic regression",
+  xgboost: "XGBoost",
+  codebert: "CodeBERT",
+};
+export function ModelResults({ value }: { value: Value }) {
   if (!records(value) || !value.models || !records(value.models))
     return <Evidence value={value} />;
+  const metrics = [
+    ["precision", "Precision"],
+    ["recall", "Recall"],
+    ["macro_f1", "Macro F1"],
+    ["median_inference_ms", "Single-function median (ms)"],
+    ["batch_inference_ms_per_function", "Batched time per function (ms)"],
+  ];
   return (
     <>
+      {value.external_juliet && (
+        <section className="external-study">
+          <h3>External recall on NIST Juliet</h3>
+          <ExternalRecall
+            name="TF-IDF baseline"
+            result={value.external_juliet}
+          />
+          <ExternalRecall name="CodeBERT" result={value.external_codebert} />
+        </section>
+      )}
+      <h3 className="comparison-title">Held-out training-corpus comparison</h3>
       <p>{String(value.scope)}</p>
       <div className="scroll">
         <table>
           <thead>
             <tr>
               <th>Model</th>
-              <th>Precision</th>
-              <th>Recall</th>
-              <th>Macro F1</th>
-              <th>Latency (ms)</th>
+              {metrics.map(([key, label]) => (
+                <th key={key}>{label}</th>
+              ))}
             </tr>
           </thead>
           <tbody>
-            {Object.entries(value.models)
-              .filter(([, metrics]) => records(metrics))
-              .map(([name, model]) => (
-                <tr key={name}>
-                  <td>{human(name)}</td>
-                  {[
-                    "precision",
-                    "recall",
-                    "macro_f1",
-                    "median_inference_ms",
-                  ].map((k) => (
-                    <td key={k}>
-                      {Number((model as { [key: string]: Value })[k]).toFixed(
-                        3,
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))}
+            {Object.entries(value.models).map(
+              ([name, model]) =>
+                records(model) && (
+                  <tr key={name}>
+                    <td>{modelNames[name] ?? human(name)}</td>
+                    {metrics.map(([key]) => (
+                      <td key={key}>
+                        {typeof model[key] === "number"
+                          ? model[key].toFixed(3)
+                          : "—"}
+                      </td>
+                    ))}
+                  </tr>
+                ),
+            )}
           </tbody>
         </table>
       </div>

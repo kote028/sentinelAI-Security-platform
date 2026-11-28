@@ -37,17 +37,58 @@ export interface Scan {
   tools?: Record<string, string>;
   findings: Finding[];
 }
+// The hint only enables a refresh attempt. The server authenticates both cookies.
+const memberHint = "sentinel-member-session";
+const identityPaths = new Set([
+  "/guest",
+  "/register",
+  "/login",
+  "/logout",
+  "/refresh",
+]);
+let generation = 0;
+let refreshFlight: Promise<boolean> | undefined;
+
+function refreshSession(): Promise<boolean> {
+  if (!refreshFlight) {
+    refreshFlight = fetch("/api/refresh", {
+      method: "POST",
+      credentials: "same-origin",
+    })
+      .then((response) => {
+        if (response.ok) generation += 1;
+        if (response.status === 401) localStorage.removeItem(memberHint);
+        return response.ok;
+      })
+      .finally(() => {
+        refreshFlight = undefined;
+      });
+  }
+  return refreshFlight;
+}
+
 export async function api<T>(
   path: string,
   method = "GET",
   body?: unknown,
 ): Promise<T> {
-  const response = await fetch("/api" + path, {
-    method,
-    credentials: "same-origin",
-    headers: method === "GET" ? {} : { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  const startGeneration = generation;
+  const send = () =>
+    fetch("/api" + path, {
+      method,
+      credentials: "same-origin",
+      headers: method === "GET" ? {} : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  let response = await send();
+  if (
+    response.status === 401 &&
+    !identityPaths.has(path) &&
+    localStorage.getItem(memberHint) === "member" &&
+    (generation !== startGeneration || (await refreshSession()))
+  ) {
+    response = await send();
+  }
   if (!response.ok) {
     const error = await response.json().catch(() => ({}));
     throw new Error(
@@ -56,7 +97,12 @@ export async function api<T>(
         : "Request failed (" + response.status + ")",
     );
   }
-  return response.status === 204 ? (undefined as T) : response.json();
+  const result = response.status === 204 ? undefined : await response.json();
+  if (path === "/me" || identityPaths.has(path)) {
+    if (result?.role === "member") localStorage.setItem(memberHint, "member");
+    else localStorage.removeItem(memberHint);
+  }
+  return result as T;
 }
 export const levels = ["critical", "high", "medium", "low", "info"];
 export function distribution(findings: Finding[]) {

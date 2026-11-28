@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { chromium } from "playwright";
 
 const browser = await chromium.launch({
@@ -57,9 +58,24 @@ try {
     ),
     false,
   );
+  const member = await browser.newPage();
+  member.on("pageerror", (e) => errors.push(e.message));
+  await member.goto(process.env.FRONTEND_URL || "http://127.0.0.1:5173");
+  await member.getByRole("button", { name: "Create an account" }).click();
+  await member.getByLabel("Username").fill("ui-" + randomUUID());
+  await member.getByLabel("Password").fill(randomUUID());
+  await member.getByRole("button", { name: "Register" }).click();
+  await member.getByRole("heading", { name: "Your projects" }).waitFor();
+  await member.context().clearCookies({ name: "session" });
+  const rotated = member.waitForResponse(
+    (r) => r.url().endsWith("/api/refresh") && r.status() === 200,
+  );
+  await member.reload();
+  await rotated;
+  await member.getByRole("heading", { name: "Your projects" }).waitFor();
   assert.deepEqual(errors, []);
   console.log(
-    "PASS guest scan, evidence inspection, remediation, report download, boot scenarios, second scan and mobile navigation.",
+    "PASS guest scan, evidence inspection, remediation, report download, boot scenarios, second scan, mobile navigation and expired member session rotation.",
   );
 } finally {
   await browser.close();
