@@ -1,0 +1,67 @@
+{
+  "id": "990556c5-3515-45a4-8827-b75b2c44b6bd",
+  "sample_id": "telemetry",
+  "created_at": "2026-11-28T08:35:34.812329+00:00",
+  "duration_ms": 6.846,
+  "filename": "telemetry.c",
+  "sha256": "8c38451dc88d6a01eb1184db771f187f13b523e7b99181e07b1b626f56b1f88e",
+  "tools": {
+    "SentinelAI rules": "completed",
+    "cppcheck": "completed",
+    "clang-tidy": "unavailable",
+    "semgrep": "unavailable"
+  },
+  "prediction": {
+    "model": "tfidf-logistic-v1",
+    "probability": 0.5192122713431316,
+    "threshold": 0.5,
+    "label": "review",
+    "scope": "Synthetic C functions; educational review signal, uncalibrated for real projects."
+  },
+  "findings": [
+    {
+      "title": "Variable format string",
+      "severity": "medium",
+      "cwe": "CWE-134",
+      "line": 8,
+      "evidence": "printf(display);",
+      "remediation": "Pass a fixed format string such as \"%s\" and provide the text as data.",
+      "origin": "SentinelAI rules",
+      "confidence": 0.75,
+      "status": "open",
+      "filename": "telemetry.c",
+      "origins": [
+        "SentinelAI rules"
+      ],
+      "rule": "Variable format string",
+      "verification": "suspected",
+      "id": "11198b3c-1fda-4f4b-9cdb-3bf67cef14df"
+    },
+    {
+      "title": "Unbounded string copy",
+      "severity": "high",
+      "cwe": "CWE-120",
+      "line": 7,
+      "evidence": "strcpy(display, label);",
+      "remediation": "Validate the source length against the destination capacity, including its terminator.",
+      "origin": "SentinelAI rules",
+      "confidence": 0.75,
+      "status": "open",
+      "filename": "telemetry.c",
+      "origins": [
+        "SentinelAI rules"
+      ],
+      "rule": "Unbounded string copy",
+      "verification": "suspected",
+      "id": "1f0c1c24-97a9-4204-8811-d3d80bbff250"
+    }
+  ],
+  "generated_at": "2026-11-28T08:35:34.814956+00:00",
+  "scope": "Bundled translation unit reviewed statically",
+  "summary": "2 suspected findings across 2 severity levels.",
+  "severity_distribution": {
+    "medium": 1,
+    "high": 1
+  },
+  "limitations": "Diagnostics require analyst verification. Missing tools reduce coverage."
+}

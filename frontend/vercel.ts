@@ -1,10 +1,12 @@
 // Vercel project root: frontend. Set the assigned Render service origin at build time.
-const api = new URL(process.env.SENTINEL_API_ORIGIN ?? "");
+const origin = process.env.SENTINEL_API_ORIGIN;
+const api = origin ? new URL(origin) : undefined;
 if (
-  api.protocol !== "https:" ||
-  api.href !== api.origin + "/" ||
-  api.username ||
-  api.password
+  api &&
+  (api.protocol !== "https:" ||
+    api.href !== api.origin + "/" ||
+    api.username ||
+    api.password)
 ) {
   throw new Error(
     "SENTINEL_API_ORIGIN must be the HTTPS origin of the approved backend",
@@ -12,11 +14,18 @@ if (
 }
 export const config = {
   framework: "vite",
-  buildCommand: "npm run build",
+  buildCommand: api
+    ? "npm run build"
+    : "VITE_PUBLISHED_EVIDENCE_ONLY=true npm run build",
   outputDirectory: "dist",
   rewrites: [
-    { source: "/api/:path*", destination: api.origin + "/api/:path*" },
-    { source: "/((?!api/|assets/).*)", destination: "/index.html" },
+    ...(api
+      ? [{ source: "/api/:path*", destination: api.origin + "/api/:path*" }]
+      : []),
+    {
+      source: "/((?!api/|assets/|assessments/).*)",
+      destination: "/index.html",
+    },
   ],
   headers: [
     {

@@ -1,3 +1,4 @@
+import PublishedAssessment from "./PublishedAssessment";
 import { lazy, Suspense, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -898,7 +899,11 @@ function App() {
 createRoot(document.getElementById("root")!).render(
   <BrowserRouter>
     <QueryClientProvider client={queryClient}>
-      <App />
+      {import.meta.env.VITE_PUBLISHED_EVIDENCE_ONLY === "true" ? (
+        <PublishedAssessment />
+      ) : (
+        <App />
+      )}
     </QueryClientProvider>
   </BrowserRouter>,
 );
