@@ -1,6 +1,7 @@
 """Optional CPU/GPU fine-tuning of an explicitly supplied local CodeBERT checkpoint."""
 
 import argparse
+import hashlib
 import json
 import random
 import time
@@ -8,12 +9,14 @@ from pathlib import Path
 
 import numpy as np
 import torch
+import transformers
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from ml.datasets.fixtures import rows
+from ml.evaluation.external import rows_for_transfer
+from ml.evaluation.metrics import metrics, write
 from ml.preprocessing import tokens
 from ml.preprocessing.split import split_rows
-from ml.evaluation.metrics import metrics, write
 
 
 def run(data, checkpoint, out, epochs=3, batch_size=4, max_tokens=256):
@@ -75,19 +78,38 @@ def run(data, checkpoint, out, epochs=3, batch_size=4, max_tokens=256):
             best = val
             model.save_pretrained(out / "best", safe_serialization=True)
             tokenizer.save_pretrained(out / "best")
+    del opt, model
     model = AutoModelForSequenceClassification.from_pretrained(
         out / "best", local_files_only=True
     ).to(device)
     start = time.perf_counter()
     _, test = score(parts["test"])
+    elapsed = time.perf_counter() - start
     result = metrics([r["label"] for r in parts["test"]], test)
-    result["batch_inference_ms_per_function"] = 1000 * (time.perf_counter() - start) / len(test)
+    result["batch_inference_ms_per_function"] = 1000 * elapsed / len(test)
+    _, transfer_data = rows_for_transfer(data)
+    _, transfer_scores = score(transfer_data)
+    digest = hashlib.sha256()
+    with (out / "best/model.safetensors").open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(chunk)
     write(
         out / "results.json",
         dict(
             model="CodeBERT",
             checkpoint=checkpoint.name,
             seed=41,
+            device=str(device),
+            versions={"torch": str(torch.__version__), "transformers": transformers.__version__},
+            training=dict(
+                batch_size=batch_size, max_tokens=max_tokens, learning_rate=2e-5, epochs=epochs
+            ),
+            checkpoint_sha256=digest.hexdigest(),
+            dataset_sha256=hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest(),
+            transfer=dict(
+                n=len(transfer_scores),
+                metrics=metrics([r["label"] for r in transfer_data], transfer_scores),
+            ),
             duplicates_dropped=dropped,
             test=result,
             history=history,

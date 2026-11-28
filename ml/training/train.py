@@ -18,8 +18,8 @@ from sklearn.linear_model import LogisticRegression
 from xgboost import XGBClassifier
 from xgboost import __version__ as xgb_version
 
-from ml.evaluation.metrics import metrics, write
 from ml.datasets.fixtures import rows
+from ml.evaluation.metrics import metrics, write
 from ml.inference import probability, vector
 from ml.preprocessing import features, tokens
 from ml.preprocessing.split import split_rows

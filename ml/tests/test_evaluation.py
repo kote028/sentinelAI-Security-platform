@@ -5,6 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+
 from ml.datasets.fixtures import rows
 from ml.datasets.juliet import extract
 
@@ -24,8 +25,8 @@ class DatasetTests(unittest.TestCase):
 )
 class TrainingTests(unittest.TestCase):
     def test_metrics_retrain_and_parity(self):
-        from ml.training.train import fit
         from ml.evaluation.metrics import metrics
+        from ml.training.train import fit
 
         expected = metrics([0, 1, 0, 1], [0.1, 0.8, 0.2, 0.7])
         self.assertEqual(expected["confusion_matrix"], [[2, 0], [0, 2]])

@@ -1,0 +1,85 @@
+{
+  "checkpoint": "3b0952feddeffad0063f274080e3c23d75e7eb39",
+  "checkpoint_sha256": "4794e6dde56c452a6a7a7e58b8d462f16c2cff3a236a7aeed15c523a441f661a",
+  "dataset_sha256": "0b21ed8f532f2319b548d7a12f31317744e79248738374aa7505afbfec3f87d7",
+  "device": "cpu",
+  "duplicates_dropped": 1,
+  "fold_sizes": {
+    "test": 10,
+    "train": 27,
+    "validation": 10
+  },
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.7302729818556044,
+      "validation_loss": 0.6837220788002014
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.6950083242522346,
+      "validation_loss": 0.6789595365524292
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6801758342319064,
+      "validation_loss": 0.6718610525131226
+    }
+  ],
+  "model": "CodeBERT",
+  "seed": 41,
+  "test": {
+    "accuracy": 0.5,
+    "average_precision": 0.9428571428571428,
+    "batch_inference_ms_per_function": 37.284438000097,
+    "confusion_matrix": [
+      [
+        5,
+        0
+      ],
+      [
+        5,
+        0
+      ]
+    ],
+    "f1": 0.0,
+    "false_positive_rate": 0.0,
+    "macro_f1": 0.3333333333333333,
+    "precision": 0.0,
+    "recall": 0.0,
+    "roc_auc": 0.92
+  },
+  "training": {
+    "batch_size": 4,
+    "epochs": 3,
+    "learning_rate": 2e-05,
+    "max_tokens": 256
+  },
+  "transfer": {
+    "metrics": {
+      "accuracy": 0.5454545454545454,
+      "average_precision": 0.5688888888888889,
+      "confusion_matrix": [
+        [
+          6,
+          0
+        ],
+        [
+          5,
+          0
+        ]
+      ],
+      "f1": 0.0,
+      "false_positive_rate": 0.0,
+      "macro_f1": 0.35294117647058826,
+      "precision": 0.0,
+      "recall": 0.0,
+      "roc_auc": 0.4666666666666667
+    },
+    "n": 11
+  },
+  "versions": {
+    "torch": "2.3.0+cu121",
+    "transformers": "4.30.1"
+  }
+}

@@ -10,7 +10,7 @@ Training removes comments, abstracts string literals and discards function signa
 
 Five public-domain C baseline files contribute an external transfer check. Three source families concern unexpected sign extension, a missing switch break and uncontrolled allocation. The manifest in `ml/datasets/juliet.py` specifies exact members. Each of 12 derived JSONL records carries source path, original function name, file SHA-256, a normalized function body and the suite's binary label. The extractor selects individual baseline bad and good functions and skips wrapper functions. It operates on source text. One duplicate was excluded for evaluation. The original author is the NSA Center for Assured Software. NIST describes the US public-domain status and CC0 availability for foreign rights. [NIST SARD suite 112](https://samate.nist.gov/SARD/test-suites/112)
 
-To regenerate, download the ZIP using the Download link on the NIST page. Run the following commands. The extractor verifies NIST's published whole-file digest before opening archive members. The development download ended early. The included records came from complete members readable in that partial download. Whole-archive verification remains outstanding for that run.
+To regenerate, download the ZIP using the Download link on the NIST page. Run the following commands. The extractor verifies NIST's published whole-file digest before opening archive members. The complete archive matched the published SHA-256 digest. Re-extraction reproduced all 12 committed records.
 
 ```sh
 python -m ml.datasets.juliet /path/to/juliet.zip > /tmp/juliet.jsonl

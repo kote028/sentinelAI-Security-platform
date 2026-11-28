@@ -4,25 +4,30 @@ import json
 from pathlib import Path
 
 from ml.datasets.fixtures import rows
+from ml.evaluation.metrics import metrics, write
 from ml.inference import predict
 from ml.preprocessing import tokens
-from ml.evaluation.metrics import metrics, write
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def main():
+def rows_for_transfer(training):
     samples = [
         json.loads(line)
         for line in (ROOT / "datasets/juliet-evaluation.jsonl").read_text().splitlines()
     ]
-    seen = {tuple(tokens(row["code"])) for row in rows()}
+    seen = {tuple(tokens(row["code"])) for row in training}
     valid = []
     for row in samples:
         seq = tuple(tokens(row["code"]))
         if seq not in seen:
             valid.append(row)
             seen.add(seq)
+    return samples, valid
+
+
+def main():
+    samples, valid = rows_for_transfer(rows())
     scores = [predict(row["code"])["probability"] for row in valid]
     report = {
         "dataset": "NIST Juliet 1.3, five baseline C files, independent external sanity check",
