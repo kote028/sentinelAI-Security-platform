@@ -1,0 +1,154 @@
+{
+  "started": "2026-11-28T13:23:56.185Z",
+  "frontend": "http://localhost:5173/",
+  "api": "http://localhost:8000/api/v1",
+  "checks": [
+    {
+      "name": "Landing and protective response headers",
+      "status": "passed"
+    },
+    {
+      "name": "Guest workflow and responsive layout",
+      "status": "passed"
+    },
+    {
+      "name": "Readiness and database schema",
+      "status": "passed"
+    },
+    {
+      "name": "Unauthenticated denial",
+      "status": "passed"
+    },
+    {
+      "name": "Guest project",
+      "status": "passed"
+    },
+    {
+      "name": "Bundled scan and stored evidence",
+      "status": "passed"
+    },
+    {
+      "name": "ML inference",
+      "status": "passed"
+    },
+    {
+      "name": "Exact CVE demonstration",
+      "status": "passed"
+    },
+    {
+      "name": "CycloneDX inventory",
+      "status": "passed"
+    },
+    {
+      "name": "Signed-update scenarios",
+      "status": "passed"
+    },
+    {
+      "name": "PDF report",
+      "status": "passed"
+    },
+    {
+      "name": "Invalid sample rejection",
+      "status": "passed"
+    },
+    {
+      "name": "CORS policy",
+      "status": "passed"
+    },
+    {
+      "name": "Isolation between two test guests",
+      "status": "passed"
+    },
+    {
+      "name": "Browser errors",
+      "status": "passed"
+    }
+  ],
+  "timings": [
+    {
+      "operation": "GET health",
+      "ms": 27.52,
+      "status": 200
+    },
+    {
+      "operation": "GET projects",
+      "ms": 4.19,
+      "status": 401
+    },
+    {
+      "operation": "POST guest",
+      "ms": 6.46,
+      "status": 201
+    },
+    {
+      "operation": "GET projects",
+      "ms": 4.58,
+      "status": 200
+    },
+    {
+      "operation": "POST projects/{id}/scans",
+      "ms": 7.01,
+      "status": 201
+    },
+    {
+      "operation": "GET projects/{id}/scans/{id}",
+      "ms": 4.89,
+      "status": 200
+    },
+    {
+      "operation": "POST inference",
+      "ms": 5.64,
+      "status": 200
+    },
+    {
+      "operation": "GET intel/CVE-2022-37434",
+      "ms": 5.94,
+      "status": 200
+    },
+    {
+      "operation": "GET projects/{id}/lab/sbom",
+      "ms": 4.44,
+      "status": 200
+    },
+    {
+      "operation": "GET projects/{id}/lab/boot",
+      "ms": 26.53,
+      "status": 200
+    },
+    {
+      "operation": "GET projects/{id}/scans/{id}/report/pdf",
+      "ms": 10.86,
+      "status": 200
+    },
+    {
+      "operation": "POST projects/{id}/scans",
+      "ms": 3.85,
+      "status": 422
+    },
+    {
+      "operation": "POST guest",
+      "ms": 1.81,
+      "status": 403
+    },
+    {
+      "operation": "POST guest",
+      "ms": 4.37,
+      "status": 201
+    },
+    {
+      "operation": "GET projects/{id}/scans/{id}",
+      "ms": 9.34,
+      "status": 404
+    }
+  ],
+  "console": [
+    {
+      "path": "/api/v1/me",
+      "message": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    }
+  ],
+  "pageErrors": [],
+  "cspPresent": false,
+  "transport": "http:",
+  "finished": "2026-11-28T13:24:02.183Z"
+}

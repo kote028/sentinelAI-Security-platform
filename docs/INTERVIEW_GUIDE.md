@@ -12,5 +12,12 @@
 
 **Describe a boundary.** Show the test that attempts to download another guest's report. For local source ZIPs, explain the maximum expanded sizes and in-memory member reads. The public interface selects source-controlled paths.
 
-## Resume wording
-Built SentinelAI, a React and FastAPI firmware review workbench with project-scoped static findings, PostgreSQL job processing, CycloneDX inventory, signed-update simulation and downloadable assessments. Trained and evaluated three vulnerability-triage models, including a CPU-fine-tuned CodeBERT classifier and documented transfer failure on independent NIST Juliet examples.
+## Project description
+SentinelAI is a software-only firmware security workbench. Reviewers scan bundled embedded C examples, inspect line-level diagnostics, triage findings and export assessments. The platform combines source evidence, a CPU classification baseline, signed-update experiments and a locally evaluated retrieval assistant.
+
+## Resume bullets
+
+- Built a React and FastAPI firmware review application with PostgreSQL persistence, owner-managed reviewer access, expiring guest sessions, and PDF, JSON, CSV and SARIF assessment exports.
+- Trained and compared logistic regression, XGBoost and CodeBERT on held-out function families. Documented the baseline's F1 of 0.80 on ten internal examples and its zero recall on five positive external Juliet examples.
+- Verified seven signed-update scenarios in software and three Ed25519 firmware verification cases on an emulated Cortex-M3, preserving UART logs and image digests.
+- Automated desktop and mobile Chromium workflows and isolated PostgreSQL API checks covering source scans, remediation updates, session refresh and cross-tenant access denial.

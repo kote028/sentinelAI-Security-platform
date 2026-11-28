@@ -3,7 +3,9 @@
 
 SentinelAI gives a reviewer a traceable path from a C diagnostic to its source line, originating tool, remediation decision and exported assessment. The local application runs without a board, GPU, paid API key or external account.
 
-![SentinelAI security overview from a real guest scan of the bundled telemetry sample](docs/dashboard.png)
+![SentinelAI desktop workbench during local Playwright verification](reports/development-qa/desktop.png)
+
+[Mobile screenshot](reports/development-qa/mobile.png) · [Release verification report](LIVE_TEST_REPORT.md)
 
 ## Run on Arch Linux
 Use Python 3.14, Node 24 or newer, npm, Git, Make and OpenSSL. GCC is required for the local parser contract run. PostgreSQL supplies the optional background queue. Native development uses SQLite.
@@ -13,7 +15,7 @@ make setup
 make dev
 ```
 
-Open http://127.0.0.1:5173 and choose **Open demo workspace**. The app creates a guest project and scans the bundled telemetry source. Open a finding to inspect its highlighted line. Run the checked counterpart, change remediation status, then download an assessment. The API documentation is served at http://127.0.0.1:8000/api/docs.
+Open http://localhost:5173 and choose **Open demo workspace**. The app creates a guest project and scans the bundled telemetry source. Open a finding to inspect its highlighted line. Run the checked counterpart, change remediation status, then download an assessment. The verified local API base is http://localhost:8000/api/v1. [Swagger](http://localhost:8000/docs) · [Health](http://localhost:8000/health)
 
 For a Compose installation, run `make demo` and visit http://localhost:8080. A single-host HTTPS configuration and rollback procedure are included. Container execution and remote deployment require separate verification. [Deployment guide](docs/DEPLOYMENT.md)
 
