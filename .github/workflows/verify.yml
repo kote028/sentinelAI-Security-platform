@@ -63,6 +63,12 @@ jobs:
           exit-code: "1"
       - run: docker compose down
         if: always()
+  research-container:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f docker-compose.research.yml run --build --rm laboratory
   source-security:
     runs-on: ubuntu-latest
     steps:
@@ -76,7 +82,7 @@ jobs:
 
   release:
     if: github.event_name == 'workflow_dispatch' && inputs.deploy && github.ref == 'refs/heads/main'
-    needs: [containers, source-security]
+    needs: [containers, research-container, source-security]
     runs-on: [self-hosted, sentinelai-release]
     environment: production
     concurrency: sentinelai-production

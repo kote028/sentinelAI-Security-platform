@@ -8,3 +8,7 @@
 .coverage
 *.sqlite*
 reports
+
+**/.env*
+**/.vercel
+**/.neon

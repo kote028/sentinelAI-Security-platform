@@ -57,3 +57,7 @@ The API process at the end of the production-route rehearsal had 95,880 KiB RSS,
 ## Reproduction and hosted follow-up
 
 With development services running, use `frontend/tests/browser.mjs` and `frontend/tests/release-evidence.mjs` from the frontend directory. Supply FRONTEND_URL, API_BASE_URL and QA_EVIDENCE_DIR, plus QA_DEV_SERVER=true for Vite. Set CHROMIUM_PATH if using system Chromium. For the production proxy rehearsal, build the frontend and run `QA_EVIDENCE_DIR=reports/release-qa-local .venv/bin/python scripts/production_smoke.py` from the repository root. Use a separate evidence directory for authorized public URLs. Check TLS, cloud account identities, managed database connectivity, cold starts and provider usage before recording a hosted pass.
+
+## Hosted Docker verification
+
+GitHub Actions built the demo images, started the Compose stack, served the database-backed health endpoint, passed the Chromium journey and passed the configured critical image scan. The separate repository scan identified CVE-2026-68770 in the optional Sentence Transformers 3.4.1 dependency. The research requirements now pin 5.6.0, the scanner’s first listed fixed release. Earlier semantic evaluation measurements refer to the version recorded in the retrieval README. [Docker and source scan jobs](https://github.com/kote028/sentinelAI-Security-platform/actions/runs/46177925983)

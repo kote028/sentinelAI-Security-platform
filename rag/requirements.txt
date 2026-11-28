@@ -1,5 +1,5 @@
 # Optional standalone research environment, Python 3.11.
-sentence-transformers==3.4.1
+sentence-transformers==5.6.0
 transformers==4.48.3
 tokenizers==0.21.1
 faiss-cpu==1.7.4
