@@ -61,3 +61,5 @@ With development services running, use `frontend/tests/browser.mjs` and `fronten
 ## Hosted Docker verification
 
 GitHub Actions built the demo images, started the Compose stack, served the database-backed health endpoint, passed the Chromium journey and passed the configured critical image scan. The separate repository scan identified CVE-2026-68770 in the optional Sentence Transformers 3.4.1 dependency. The research requirements now pin 5.6.0, the scanner’s first listed fixed release. Earlier semantic evaluation measurements refer to the version recorded in the retrieval README. [Docker and source scan jobs](https://github.com/kote028/sentinelAI-Security-platform/actions/runs/46177925983)
+
+All five verification jobs passed on the updated commit add048d, including the source rescan and both Docker profiles. The optional VPS deployment job was skipped. [Complete verification run](https://github.com/kote028/sentinelAI-Security-platform/actions/runs/46178274519)

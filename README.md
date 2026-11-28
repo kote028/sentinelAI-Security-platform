@@ -21,7 +21,7 @@ make dev
 
 Open http://localhost:5173 and choose **Open demo workspace**. The app creates a guest project and scans the bundled telemetry source. Open a finding to inspect its highlighted line. Run the checked counterpart, change remediation status, then download an assessment. The verified local API base is http://localhost:8000/api/v1. [Swagger](http://localhost:8000/docs) · [Health](http://localhost:8000/health)
 
-For a Compose installation, run `make demo` and visit http://localhost:8080. A single-host HTTPS configuration and rollback procedure are included. Container execution and remote deployment require separate verification. [Deployment guide](docs/DEPLOYMENT.md)
+For a Compose installation, run `make demo` and visit http://localhost:8080. A single-host HTTPS configuration and rollback procedure are included. GitHub Actions verified both the demo Compose stack and the offline research container. [Container verification](https://github.com/kote028/sentinelAI-Security-platform/actions/runs/46178274519) [Deployment guide](docs/DEPLOYMENT.md)
 
 ## Workbench
 | Area | Implemented behavior |

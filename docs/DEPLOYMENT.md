@@ -1,5 +1,5 @@
 # Single-host deployment
-The delivered configuration targets an existing Linux VPS with Docker Engine and the Compose plugin. The bundled frontend, API, PostgreSQL, migration job and database-backed worker share a private Compose network. Only the web proxy binds to the host loopback interface. No hosted service has been provisioned.
+The delivered configuration targets an existing Linux VPS with Docker Engine and the Compose plugin. The bundled frontend, API, PostgreSQL, migration job and database-backed worker share a private Compose network. Only the web proxy binds to the host loopback interface.
 
 1. Install Docker Engine, its Compose plugin and a host TLS proxy. Confirm with `docker info` and `docker compose version`. DNS and inbound TCP 80/443 must reach the host for Caddy's automatic certificate flow.
 2. Run `python3 scripts/setup_env.py` once. Set PUBLIC_ORIGIN in the resulting mode-0600 .env to your exact HTTPS origin without a trailing slash. Keep COOKIE_SECURE=true. POSTGRES_PASSWORD is generated locally in URL-safe hex. Store a separate recovery copy.
@@ -21,7 +21,7 @@ Compose generates separate migration-owner and application-role credentials. The
 The independent research configuration `make research-container` builds a compiler and QEMU image. Runtime networking is disabled and a bounded temporary filesystem holds the compiler output. Its fixed entry point compiles the checked-in parser contract and boots the bundled Cortex-M3 application. It prints the measured results to stdout. This optional image build requires network access to Debian repositories and the digest-checked Monocypher source archive. The full Zephyr west workspace and ML training remain separate local workflows.
 
 ## Verification on this workstation
-Docker Compose v5.8.0 parsed both configurations. Docker Engine was unavailable, and installing it required administrator authentication. The release images, Compose startup, remote TLS endpoint and hosted CI results are unverified here. An equivalent native smoke test exercised Nginx's production routes, the built frontend and the API via Chromium.
+Docker Compose v5.8.0 parsed both configurations. Docker Engine was unavailable, and installing it required administrator authentication. GitHub-hosted runners built and exercised both the demo and research images. The demo passed its database readiness, Chromium and configured image security checks. [CI run](https://github.com/kote028/sentinelAI-Security-platform/actions/runs/46178274519) An equivalent native smoke test exercised Nginx's production routes, the built frontend and the API via Chromium.
 
 ## Personal zero-cost hosted profile
 The hosted configuration uses a Vercel Hobby frontend, a Free Render Docker web service and Neon Free PostgreSQL. The Blueprint creates only the web service. Redis and background workers are disabled in this profile. Approved sample scans complete synchronously.

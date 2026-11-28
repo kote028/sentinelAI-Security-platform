@@ -32,3 +32,7 @@ Phase 11 container execution and Phase 12 public verification remain open. Nativ
 
 ## Public frontend milestone
 Published the reviewed source to the personal public repository and verified the GitHub main commit. Preserved the pre-publication author metadata on a local-only branch. Gitleaks reported zero matches in 18 commits and in the exported release tree. Published the read-only assessment on Vercel Hobby and verified the actual public alias anonymously with Playwright. The live backend is a separate deployment gate. See LIVE_TEST_REPORT.md for the distinction between local and hosted outcomes.
+
+## Phase 11 hosted verification
+
+Commit add048d passed backend, frontend, source-security, demo container and research container jobs. The demo ran with PostgreSQL on a hosted Linux runner. The research job ran the fixed parser contract, static review and Cortex-M3 signature trials under the offline Compose profile. The optional VPS release job was skipped. Local Chromium also completed its guest and member workflow after restarting the development services. Phase 12 hosted API verification remains open. [Verification run](https://github.com/kote028/sentinelAI-Security-platform/actions/runs/46178274519)
