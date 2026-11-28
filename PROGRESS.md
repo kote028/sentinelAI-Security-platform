@@ -29,3 +29,6 @@ Completed the optional CPU MiniLM/FAISS retrieval path and recorded 11 correct f
 
 ## Current checkpoint
 Phase 11 container execution and Phase 12 public verification remain open. Native QA passed 42 Python tests and 17 subtests with 2 research-dependency skips, 90.96% backend statement coverage, 9 PostgreSQL API tests, 6 frontend tests and the production browser journey. The optional retraining and semantic-inference tests also passed separately in their respective model environments.
+
+## Public frontend milestone
+Published the reviewed source to the personal public repository and verified the GitHub main commit. Preserved the pre-publication author metadata on a local-only branch. Gitleaks reported zero matches in 18 commits and in the exported release tree. Published the read-only assessment on Vercel Hobby and verified the actual public alias anonymously with Playwright. The live backend is a separate deployment gate. See LIVE_TEST_REPORT.md for the distinction between local and hosted outcomes.

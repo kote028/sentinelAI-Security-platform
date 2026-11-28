@@ -1,6 +1,12 @@
 # SentinelAI release verification
 
-**Public deployment status: pending.** The executions below ran on the development machine on November 28, 2026. No public frontend, Render API, managed database, public TLS certificate or provider usage figure has been verified.
+**Public frontend verified. Hosted backend pending.** An anonymous Chromium session reached the Vercel production alias over TLS 1.3 with HTTP 200. The hosted frontend displays a recorded assessment and its PDF. Remote guest scans, authentication, database connectivity, API health and hosting resource consumption remain unverified.
+
+## Public frontend run
+
+Tested https://sentinelai-security-platform.vercel.app/ at 18:50 UTC on November 28, 2026. The assessment became interactive and its finding expanded in 3,531 ms in one observation. The JSON took 279 ms to fetch and compare, and the PDF took 507 ms. Both matched the local release files byte for byte. Chromium recorded zero console errors or uncaught page errors. At 390 pixels wide the page fit without horizontal document overflow. These timings describe one client and one run. [Raw evidence](reports/vercel-qa/observations.json) · [Desktop screenshot](reports/vercel-qa/desktop.png) · [Mobile screenshot](reports/vercel-qa/mobile.png)
+
+The Vercel project was published using its CLI on the verified personal Hobby team. The CLI could not connect the GitHub repository for automatic deployments. Source pushes and frontend deployments currently use separate commands. The first GitHub CI run passed the backend and frontend jobs, then failed to resolve the configured Trivy Action tag. The workflow now references its verified release commit.
 
 ## Targets and method
 

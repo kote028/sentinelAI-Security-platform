@@ -7,6 +7,10 @@ SentinelAI gives a reviewer a traceable path from a C diagnostic to its source l
 
 [Mobile screenshot](reports/development-qa/mobile.png) · [Release verification report](LIVE_TEST_REPORT.md)
 
+## Public frontend
+
+[Open the hosted sample assessment](https://sentinelai-security-platform.vercel.app/). The Vercel frontend serves the actual telemetry findings and downloadable PDF over HTTPS. Creating accounts and running new scans currently require the local application. The hosted backend and managed database await verification. [Hosted desktop screenshot](reports/vercel-qa/desktop.png) · [Mobile screenshot](reports/vercel-qa/mobile.png)
+
 ## Run on Arch Linux
 Use Python 3.14, Node 24 or newer, npm, Git, Make and OpenSSL. GCC is required for the local parser contract run. PostgreSQL supplies the optional background queue. Native development uses SQLite.
 
@@ -56,6 +60,6 @@ React, Vite, TanStack Query, Recharts and Monaco form the frontend. FastAPI, SQL
 ## Scope and future work
 The portfolio MVP has a fixed public sample catalog. Binary metadata from raw images cannot establish a complete dependency inventory. SAST rules have limited context and external tool findings depend on installation. Assistant retrieval uses a curated local corpus. On 12 authored questions, lexical retrieval selected the intended citation 12 times and optional MiniLM + FAISS selected it 11 times. Both abstained on four unrelated questions. These results measure retrieval on a small test suite. [Retrieval evaluation](rag/README.md) Parser evidence covers a fixed input domain. The emulator adapter and public A/B simulator have different verification scopes.
 
-Research extensions include broader licensed training data, field calibration, a larger independent retrieval benchmark and a fully exercised emulator matrix. The repository contains no verified public demo URL. See the progress ledger for deployment and research verification status.
+Research extensions include broader licensed training data, field calibration, a larger independent retrieval benchmark and a fully exercised emulator matrix. The verified public URL serves the recorded assessment. Hosted backend verification is pending. See the progress ledger for deployment and research verification status.
 
 Repository-authored code is licensed under Apache-2.0. Third-party dataset provenance is documented separately. [License](LICENSE)

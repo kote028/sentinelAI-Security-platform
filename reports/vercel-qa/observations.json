@@ -1,0 +1,22 @@
+{
+  "utc": "2026-11-28T18:50:15.862Z",
+  "url": "https://sentinelai-security-platform.vercel.app/",
+  "scope": "Anonymous HTTPS frontend with published assessment",
+  "status": 200,
+  "tls": "TLS 1.3",
+  "readyMs": 3531.34,
+  "assets": {
+    "telemetry.json": {
+      "ms": 279.48,
+      "bytes": 2133,
+      "sha256": "87206ecf824db93081d16893130b6c0d8a925561ddb95a1b86ff426ebff1f5fa"
+    },
+    "telemetry.pdf": {
+      "ms": 507.22,
+      "bytes": 3317,
+      "sha256": "742f5d9b8d75e243ca260146e7361f07cb2525795381e937394c606441cf347e"
+    }
+  },
+  "consoleErrors": [],
+  "mobileOverflow": false
+}
