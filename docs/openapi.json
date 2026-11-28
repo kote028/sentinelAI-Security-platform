@@ -5,10 +5,10 @@
     "version": "0.1.0"
   },
   "paths": {
-    "/api/guest": {
+    "/api/v1/guest": {
       "post": {
         "summary": "Guest",
-        "operationId": "guest_api_guest_post",
+        "operationId": "guest_api_v1_guest_post",
         "responses": {
           "201": {
             "description": "Successful Response",
@@ -21,10 +21,10 @@
         }
       }
     },
-    "/api/register": {
+    "/api/v1/register": {
       "post": {
         "summary": "Register",
-        "operationId": "register_api_register_post",
+        "operationId": "register_api_v1_register_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -57,10 +57,10 @@
         }
       }
     },
-    "/api/login": {
+    "/api/v1/login": {
       "post": {
         "summary": "Login",
-        "operationId": "login_api_login_post",
+        "operationId": "login_api_v1_login_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -93,10 +93,10 @@
         }
       }
     },
-    "/api/refresh": {
+    "/api/v1/refresh": {
       "post": {
         "summary": "Refresh",
-        "operationId": "refresh_api_refresh_post",
+        "operationId": "refresh_api_v1_refresh_post",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -109,10 +109,10 @@
         }
       }
     },
-    "/api/logout": {
+    "/api/v1/logout": {
       "post": {
         "summary": "Logout",
-        "operationId": "logout_api_logout_post",
+        "operationId": "logout_api_v1_logout_post",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -125,10 +125,10 @@
         }
       }
     },
-    "/api/me": {
+    "/api/v1/me": {
       "get": {
         "summary": "Me",
-        "operationId": "me_api_me_get",
+        "operationId": "me_api_v1_me_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -142,7 +142,7 @@
       },
       "patch": {
         "summary": "Edit Profile",
-        "operationId": "edit_profile_api_me_patch",
+        "operationId": "edit_profile_api_v1_me_patch",
         "requestBody": {
           "content": {
             "application/json": {
@@ -175,10 +175,10 @@
         }
       }
     },
-    "/api/projects": {
+    "/api/v1/projects": {
       "get": {
         "summary": "Projects",
-        "operationId": "projects_api_projects_get",
+        "operationId": "projects_api_v1_projects_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -192,7 +192,7 @@
       },
       "post": {
         "summary": "Create",
-        "operationId": "create_api_projects_post",
+        "operationId": "create_api_v1_projects_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -225,10 +225,10 @@
         }
       }
     },
-    "/api/projects/{pid}": {
+    "/api/v1/projects/{pid}": {
       "delete": {
         "summary": "Remove",
-        "operationId": "remove_api_projects__pid__delete",
+        "operationId": "remove_api_v1_projects__pid__delete",
         "parameters": [
           {
             "name": "pid",
@@ -257,10 +257,10 @@
         }
       }
     },
-    "/api/projects/{pid}/members": {
+    "/api/v1/projects/{pid}/members": {
       "post": {
         "summary": "Add Member",
-        "operationId": "add_member_api_projects__pid__members_post",
+        "operationId": "add_member_api_v1_projects__pid__members_post",
         "parameters": [
           {
             "name": "pid",
@@ -305,7 +305,7 @@
       },
       "get": {
         "summary": "Members",
-        "operationId": "members_api_projects__pid__members_get",
+        "operationId": "members_api_v1_projects__pid__members_get",
         "parameters": [
           {
             "name": "pid",
@@ -339,10 +339,10 @@
         }
       }
     },
-    "/api/projects/{pid}/members/{uid}": {
+    "/api/v1/projects/{pid}/members/{uid}": {
       "delete": {
         "summary": "Revoke Member",
-        "operationId": "revoke_member_api_projects__pid__members__uid__delete",
+        "operationId": "revoke_member_api_v1_projects__pid__members__uid__delete",
         "parameters": [
           {
             "name": "pid",
@@ -380,10 +380,10 @@
         }
       }
     },
-    "/api/samples": {
+    "/api/v1/samples": {
       "get": {
         "summary": "Samples",
-        "operationId": "samples_api_samples_get",
+        "operationId": "samples_api_v1_samples_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -396,10 +396,10 @@
         }
       }
     },
-    "/api/projects/{pid}/scans": {
+    "/api/v1/projects/{pid}/scans": {
       "post": {
         "summary": "Create",
-        "operationId": "create_api_projects__pid__scans_post",
+        "operationId": "create_api_v1_projects__pid__scans_post",
         "parameters": [
           {
             "name": "pid",
@@ -444,7 +444,7 @@
       },
       "get": {
         "summary": "History",
-        "operationId": "history_api_projects__pid__scans_get",
+        "operationId": "history_api_v1_projects__pid__scans_get",
         "parameters": [
           {
             "name": "pid",
@@ -478,10 +478,10 @@
         }
       }
     },
-    "/api/projects/{pid}/scans/{sid}": {
+    "/api/v1/projects/{pid}/scans/{sid}": {
       "get": {
         "summary": "Scan Detail",
-        "operationId": "scan_detail_api_projects__pid__scans__sid__get",
+        "operationId": "scan_detail_api_v1_projects__pid__scans__sid__get",
         "parameters": [
           {
             "name": "pid",
@@ -524,10 +524,10 @@
         }
       }
     },
-    "/api/projects/{pid}/findings/{fid}": {
+    "/api/v1/projects/{pid}/findings/{fid}": {
       "patch": {
         "summary": "Update",
-        "operationId": "update_api_projects__pid__findings__fid__patch",
+        "operationId": "update_api_v1_projects__pid__findings__fid__patch",
         "parameters": [
           {
             "name": "pid",
@@ -580,10 +580,10 @@
         }
       }
     },
-    "/api/projects/{pid}/scans/{sid}/report/{fmt}": {
+    "/api/v1/projects/{pid}/scans/{sid}/report/{fmt}": {
       "get": {
         "summary": "Report",
-        "operationId": "report_api_projects__pid__scans__sid__report__fmt__get",
+        "operationId": "report_api_v1_projects__pid__scans__sid__report__fmt__get",
         "parameters": [
           {
             "name": "pid",
@@ -641,10 +641,10 @@
         }
       }
     },
-    "/api/projects/{pid}/lab/{name}": {
+    "/api/v1/projects/{pid}/lab/{name}": {
       "get": {
         "summary": "Laboratory",
-        "operationId": "laboratory_api_projects__pid__lab__name__get",
+        "operationId": "laboratory_api_v1_projects__pid__lab__name__get",
         "parameters": [
           {
             "name": "pid",
@@ -693,10 +693,10 @@
         }
       }
     },
-    "/api/model": {
+    "/api/v1/model": {
       "get": {
         "summary": "Model",
-        "operationId": "model_api_model_get",
+        "operationId": "model_api_v1_model_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -709,10 +709,10 @@
         }
       }
     },
-    "/api/inference": {
+    "/api/v1/inference": {
       "post": {
         "summary": "Inference",
-        "operationId": "inference_api_inference_post",
+        "operationId": "inference_api_v1_inference_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -745,10 +745,10 @@
         }
       }
     },
-    "/api/intel/{cve}": {
+    "/api/v1/intel/{cve}": {
       "get": {
         "summary": "Intelligence",
-        "operationId": "intelligence_api_intel__cve__get",
+        "operationId": "intelligence_api_v1_intel__cve__get",
         "parameters": [
           {
             "name": "cve",
@@ -782,10 +782,10 @@
         }
       }
     },
-    "/api/assistant": {
+    "/api/v1/assistant": {
       "post": {
         "summary": "Assistant",
-        "operationId": "assistant_api_assistant_post",
+        "operationId": "assistant_api_v1_assistant_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -818,10 +818,10 @@
         }
       }
     },
-    "/api/assistant/history": {
+    "/api/v1/assistant/history": {
       "get": {
         "summary": "Conversation",
-        "operationId": "conversation_api_assistant_history_get",
+        "operationId": "conversation_api_v1_assistant_history_get",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -834,10 +834,10 @@
         }
       }
     },
-    "/api/projects/{pid}/findings/{fid}/assignment": {
+    "/api/v1/projects/{pid}/findings/{fid}/assignment": {
       "put": {
         "summary": "Assign",
-        "operationId": "assign_api_projects__pid__findings__fid__assignment_put",
+        "operationId": "assign_api_v1_projects__pid__findings__fid__assignment_put",
         "parameters": [
           {
             "name": "pid",
@@ -890,10 +890,10 @@
         }
       }
     },
-    "/api/projects/{pid}/comparison": {
+    "/api/v1/projects/{pid}/comparison": {
       "get": {
         "summary": "Comparison",
-        "operationId": "comparison_api_projects__pid__comparison_get",
+        "operationId": "comparison_api_v1_projects__pid__comparison_get",
         "parameters": [
           {
             "name": "pid",
@@ -945,10 +945,10 @@
         }
       }
     },
-    "/api/intel/{cve}/priority": {
+    "/api/v1/intel/{cve}/priority": {
       "post": {
         "summary": "Prioritize",
-        "operationId": "prioritize_api_intel__cve__priority_post",
+        "operationId": "prioritize_api_v1_intel__cve__priority_post",
         "parameters": [
           {
             "name": "cve",
@@ -992,10 +992,10 @@
         }
       }
     },
-    "/api/projects/{pid}/jobs": {
+    "/api/v1/projects/{pid}/jobs": {
       "post": {
         "summary": "Submit",
-        "operationId": "submit_api_projects__pid__jobs_post",
+        "operationId": "submit_api_v1_projects__pid__jobs_post",
         "parameters": [
           {
             "name": "pid",
@@ -1039,10 +1039,10 @@
         }
       }
     },
-    "/api/projects/{pid}/jobs/{jid}": {
+    "/api/v1/projects/{pid}/jobs/{jid}": {
       "get": {
         "summary": "Get Job",
-        "operationId": "get_job_api_projects__pid__jobs__jid__get",
+        "operationId": "get_job_api_v1_projects__pid__jobs__jid__get",
         "parameters": [
           {
             "name": "pid",
@@ -1085,10 +1085,10 @@
         }
       }
     },
-    "/api/projects/{pid}/jobs/{jid}/events": {
+    "/api/v1/projects/{pid}/jobs/{jid}/events": {
       "get": {
         "summary": "Events",
-        "operationId": "events_api_projects__pid__jobs__jid__events_get",
+        "operationId": "events_api_v1_projects__pid__jobs__jid__events_get",
         "parameters": [
           {
             "name": "pid",
@@ -1131,10 +1131,26 @@
         }
       }
     },
-    "/api/health": {
+    "/health": {
       "get": {
         "summary": "Health",
-        "operationId": "health_api_health_get",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/health": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_api_v1_health_get",
         "responses": {
           "200": {
             "description": "Successful Response",

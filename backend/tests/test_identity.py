@@ -44,3 +44,33 @@ def test_profile_and_revocation(client):
     client.post("/api/logout")
     assert client.post("/api/refresh", headers={"cookie": "refresh=" + refresh}).status_code == 401
     assert "sentinel_http_responses_total" in client.get("/api/metrics").text
+
+
+def test_identity_quota_and_rejection_headers(client):
+    # Invalid credentials exercise the admission limit without creating accounts.
+    for _ in range(10):
+        assert client.post("/api/login", json={}).status_code == 422
+    response = client.post("/api/login", json={})
+    assert response.status_code == 429
+    assert response.headers["retry-after"] == "60"
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["x-content-type-options"] == "nosniff"
+
+
+def test_foreign_origin_has_no_cors_grant(client):
+    origin = "https://unrelated.invalid"
+    preflight = client.options(
+        "/api/guest", headers={"Origin": origin, "Access-Control-Request-Method": "POST"}
+    )
+    assert "access-control-allow-origin" not in preflight.headers
+    assert client.post("/api/guest", headers={"Origin": origin}).status_code == 403
+
+
+def test_versioned_routes_and_compatibility(client):
+    for url in ["/health", "/api/v1/health", "/api/health", "/docs", "/api/docs"]:
+        assert client.get(url).status_code == 200
+    assert client.post("/api/v1/guest").status_code == 201
+    assert client.get("/api/v1/projects").json() == client.get("/api/projects").json()
+    for _ in range(9):
+        assert client.post("/api/login", json={}).status_code == 422
+    assert client.post("/api/v1/login", json={}).status_code == 429

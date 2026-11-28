@@ -13,7 +13,7 @@ from backend.app.api.review import SampleSelection
 from backend.app.core.database import Session
 from backend.app.models.entities import LoginSession, Project, ScanJob, User
 
-router = APIRouter(prefix="/api/projects/{pid}/jobs")
+router = APIRouter(prefix="/projects/{pid}/jobs")
 
 
 def status(db, pid, jid):

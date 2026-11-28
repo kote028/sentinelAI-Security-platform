@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 from backend.app.core.database import database
 from backend.app.models.entities import Audit, LoginSession, Project, User
 
-router = APIRouter(prefix="/api")
+router = APIRouter()
 DB = Annotated[Session, Depends(database)]
 hasher = PasswordHasher(time_cost=3, memory_cost=32768, parallelism=1)
 dummy = hasher.hash(secrets.token_urlsafe(32))

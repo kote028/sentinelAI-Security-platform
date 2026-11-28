@@ -798,7 +798,7 @@ function Workspace({ user, signout }: { user: User; signout: () => void }) {
                             className="button"
                             key={fmt}
                             href={
-                              "/api/projects/" +
+                              "/api/v1/projects/" +
                               pid +
                               "/scans/" +
                               s.id +

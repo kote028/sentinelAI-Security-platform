@@ -47,7 +47,7 @@ def main():
         if not env.get("CHROMIUM_PATH") and shutil.which("chromium"):
             env["CHROMIUM_PATH"] = shutil.which("chromium")
         subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], check=True, env=env)
-        services.enter_context(
+        api_process = services.enter_context(
             service(
                 [
                     sys.executable,
@@ -86,6 +86,22 @@ http {{
         services.enter_context(service(["nginx", "-p", tmp, "-c", str(conf)], env))
         ready(env["FRONTEND_URL"] + "/api/health")
         subprocess.run(["node", "tests/browser.mjs"], cwd=ROOT / "frontend", env=env, check=True)
+        if out := env.get("QA_EVIDENCE_DIR"):
+            import json
+
+            env["API_BASE_URL"] = env["FRONTEND_URL"] + "/api/v1"
+            env["QA_EVIDENCE_DIR"] = str(Path(out).resolve())
+            probe = subprocess.run(
+                ["node", "tests/release-evidence.mjs"], cwd=ROOT / "frontend", env=env
+            )
+            fields = Path(f"/proc/{api_process.pid}/status").read_text().splitlines()
+            observed = {
+                line.split(":")[0]: line.split(":", 1)[1].strip()
+                for line in fields
+                if line.startswith(("VmRSS:", "VmHWM:", "Threads:"))
+            }
+            (Path(out) / "api-process.json").write_text(json.dumps(observed, indent=2) + "\n")
+            probe.check_returncode()
 
 
 if __name__ == "__main__":

@@ -24,7 +24,7 @@ from ml.inference import predict
 from security import lab
 from security.vulnerability_intelligence.risk import compare_scans, risk_score
 
-router = APIRouter(prefix="/api")
+router = APIRouter()
 ROOT = Path(__file__).resolve().parents[3]
 
 

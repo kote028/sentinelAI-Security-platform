@@ -53,7 +53,7 @@ let refreshFlight: Promise<boolean> | undefined;
 
 function refreshSession(): Promise<boolean> {
   if (!refreshFlight) {
-    refreshFlight = fetch("/api/refresh", {
+    refreshFlight = fetch("/api/v1/refresh", {
       method: "POST",
       credentials: "same-origin",
     })
@@ -76,7 +76,7 @@ export async function api<T>(
 ): Promise<T> {
   const startGeneration = generation;
   const send = () =>
-    fetch("/api" + path, {
+    fetch("/api/v1" + path, {
       method,
       credentials: "same-origin",
       headers: method === "GET" ? {} : { "Content-Type": "application/json" },

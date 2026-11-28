@@ -277,7 +277,7 @@ export function Research({ lab, project }: { lab: Lab; project: string }) {
                   />
                 </label>
                 <a
-                  href={"/api/projects/" + project + "/lab/sbom"}
+                  href={"/api/v1/projects/" + project + "/lab/sbom"}
                   download="sbom.json"
                   className="button"
                 >

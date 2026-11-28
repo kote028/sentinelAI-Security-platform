@@ -68,7 +68,7 @@ try {
   await member.getByRole("heading", { name: "Your projects" }).waitFor();
   await member.context().clearCookies({ name: "session" });
   const rotated = member.waitForResponse(
-    (r) => r.url().endsWith("/api/refresh") && r.status() === 200,
+    (r) => r.url().endsWith("/api/v1/refresh") && r.status() === 200,
   );
   await member.reload();
   await rotated;

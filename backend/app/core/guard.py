@@ -36,13 +36,38 @@ class Guard:
             return await self.app(scope, receive, send)
         headers = dict(scope["headers"])
         path = scope["path"]
+        if path.startswith("/api/v1/"):
+            path = "/api/" + path[len("/api/v1/") :]
         method = scope["method"]
         ip = (scope.get("client") or ("unknown",))[0]
 
-        async def reject(code, message):
-            await JSONResponse({"detail": message}, status_code=code)(scope, receive, send)
+        async def secured(message):
+            if message["type"] == "http.response.start":
+                responses[message["status"]] += 1
+                message["headers"] += [
+                    (b"x-content-type-options", b"nosniff"),
+                    (b"referrer-policy", b"no-referrer"),
+                    (b"cache-control", b"no-store"),
+                    (b"x-frame-options", b"DENY"),
+                ]
+                logger.info(
+                    json.dumps(
+                        {
+                            "method": method,
+                            "status": message["status"],
+                            "event": "http_response",
+                        }
+                    )
+                )
+            await send(message)
 
-        if path != "/api/health" and self.limited((ip, "all"), 180):
+        async def reject(code, message):
+            headers = {"Retry-After": "60"} if code == 429 else {}
+            await JSONResponse({"detail": message}, status_code=code, headers=headers)(
+                scope, receive, secured
+            )
+
+        if path not in {"/health", "/api/health"} and self.limited((ip, "all"), 180):
             return await reject(429, "Request limit reached. Retry in one minute.")
         if method in {"POST", "PATCH", "DELETE", "PUT"}:
             origin = headers.get(b"origin", b"").decode("latin1")
@@ -80,25 +105,5 @@ class Guard:
             receiver = buffered
         else:
             receiver = receive
-
-        async def secured(message):
-            if message["type"] == "http.response.start":
-                responses[message["status"]] += 1
-                message["headers"] += [
-                    (b"x-content-type-options", b"nosniff"),
-                    (b"referrer-policy", b"no-referrer"),
-                    (b"cache-control", b"no-store"),
-                    (b"x-frame-options", b"DENY"),
-                ]
-                logger.info(
-                    json.dumps(
-                        {
-                            "method": method,
-                            "status": message["status"],
-                            "event": "http_response",
-                        }
-                    )
-                )
-            await send(message)
 
         await self.app(scope, receiver, secured)

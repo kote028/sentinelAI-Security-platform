@@ -13,7 +13,7 @@ from backend.app.models.entities import (
     User,
 )
 
-router = APIRouter(prefix="/api/projects")
+router = APIRouter(prefix="/projects")
 
 
 class Name(Strict):

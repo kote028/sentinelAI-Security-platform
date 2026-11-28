@@ -11,3 +11,8 @@ dist/
 playwright-report/
 test-results/
 .venv*/
+
+.env.*
+!.env.example
+.vercel/
+.neon/
