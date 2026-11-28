@@ -33,7 +33,7 @@ Feed independently sourced, function-level rows with `--dataset data.jsonl --out
 
 Fine-tuning ran on CPU for three epochs using the Microsoft CodeBERT revision `3b0952feddeffad0063f274080e3c23d75e7eb39`. The base weight digest was checked against the upstream LFS object ID. Validation loss declined from 0.684 to 0.672. The selected checkpoint produced zero positive classifications on both test sets at threshold 0.5. The internal ROC-AUC of 0.92 measures ranking, while zero recall describes the actual operating threshold. Batched test inference averaged 37.28 ms per function in that run. Full trained weights stay outside Git. [Evaluation and checkpoint digest](../ml/evaluation/codebert.json) · [Three-model comparison](../ml/evaluation/all-models.png) · [Microsoft source revision](https://huggingface.co/microsoft/codebert-base/tree/3b0952feddeffad0063f274080e3c23d75e7eb39)
 
-The recorded run used PyTorch 2.3.0 and Transformers 4.30.1. The optional requirements file targets newer library versions and may produce different numerical results. Use the original fixture data by omitting --dataset. For transfer evaluation, pass the bundled Juliet JSONL using the trainer's transfer option shown by --help.
+The recorded run used PyTorch 2.3.0 and Transformers 4.30.1. The optional requirements file targets newer library versions and may produce different numerical results. Use the original fixture data by omitting --dataset. The trainer also evaluates the frozen checkpoint on the bundled Juliet rows after deduplication.
 
 ```sh
 python -m pip install -r ml/requirements-codebert.txt
