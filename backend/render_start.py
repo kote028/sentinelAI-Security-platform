@@ -27,6 +27,8 @@ def main():
         env={**os.environ, "DATABASE_URL": direct},
         check=True,
     )
+    # Render's reverse proxy can send consecutive requests via different peers.
+    os.environ["SENTINEL_SHARED_IDENTITY_QUOTA"] = "true"
     os.execv(
         sys.executable,
         [

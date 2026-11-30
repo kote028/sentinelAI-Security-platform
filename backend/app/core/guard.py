@@ -17,6 +17,7 @@ class Guard:
     def __init__(self, app):
         self.app = app
         self.buckets = OrderedDict()
+        self.shared_identity_quota = os.getenv("SENTINEL_SHARED_IDENTITY_QUOTA") == "true"
 
     def limited(self, key, maximum):
         now = time.monotonic()
@@ -81,7 +82,7 @@ class Guard:
             if headers.get(b"sec-fetch-site") == b"cross-site":
                 return await reject(403, "Cross-site request blocked")
             if path in {"/api/login", "/api/register", "/api/guest"} and self.limited(
-                (ip, "identity"), 10
+                ("hosted-demo" if self.shared_identity_quota else ip, "identity"), 10
             ):
                 return await reject(429, "Session quota reached. Retry in one minute.")
             body = bytearray()

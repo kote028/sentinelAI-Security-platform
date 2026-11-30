@@ -74,3 +74,17 @@ def test_versioned_routes_and_compatibility(client):
     for _ in range(9):
         assert client.post("/api/login", json={}).status_code == 422
     assert client.post("/api/v1/login", json={}).status_code == 429
+
+
+def test_hosted_identity_limit_across_proxy_peers(monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from backend.app.main import app
+
+    monkeypatch.setenv("SENTINEL_SHARED_IDENTITY_QUOTA", "true")
+    app.middleware_stack = None
+    for index in range(11):
+        with TestClient(app, client=(f"peer-{index}", 443)) as visitor:
+            response = visitor.post("/api/v1/login", json={})
+            assert response.status_code == (422 if index < 10 else 429)
+    app.middleware_stack = None
