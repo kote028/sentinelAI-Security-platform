@@ -1,0 +1,155 @@
+{
+  "started": "2026-11-30T10:53:09.996Z",
+  "frontend": "https://sentinelai-security-platform.vercel.app/",
+  "api": "https://sentinelai-api-w592.onrender.com/api/v1",
+  "checks": [
+    {
+      "name": "Landing and protective response headers",
+      "status": "passed"
+    },
+    {
+      "name": "Guest workflow and responsive layout",
+      "status": "passed"
+    },
+    {
+      "name": "Readiness and database schema",
+      "status": "passed"
+    },
+    {
+      "name": "Unauthenticated denial",
+      "status": "passed"
+    },
+    {
+      "name": "Guest project",
+      "status": "passed"
+    },
+    {
+      "name": "Bundled scan and stored evidence",
+      "status": "passed"
+    },
+    {
+      "name": "ML inference",
+      "status": "passed"
+    },
+    {
+      "name": "Exact CVE demonstration",
+      "status": "passed"
+    },
+    {
+      "name": "CycloneDX inventory",
+      "status": "passed"
+    },
+    {
+      "name": "Signed-update scenarios",
+      "status": "passed"
+    },
+    {
+      "name": "PDF report",
+      "status": "passed"
+    },
+    {
+      "name": "Invalid sample rejection",
+      "status": "passed"
+    },
+    {
+      "name": "CORS policy",
+      "status": "passed"
+    },
+    {
+      "name": "Isolation between two test guests",
+      "status": "passed"
+    },
+    {
+      "name": "Browser errors",
+      "status": "passed"
+    }
+  ],
+  "timings": [
+    {
+      "operation": "GET health",
+      "ms": 266.39,
+      "status": 200
+    },
+    {
+      "operation": "GET projects",
+      "ms": 120,
+      "status": 401
+    },
+    {
+      "operation": "POST guest",
+      "ms": 119.56,
+      "status": 201
+    },
+    {
+      "operation": "GET projects",
+      "ms": 142.55,
+      "status": 200
+    },
+    {
+      "operation": "POST projects/{id}/scans",
+      "ms": 177.79,
+      "status": 201
+    },
+    {
+      "operation": "GET projects/{id}/scans/{id}",
+      "ms": 144.62,
+      "status": 200
+    },
+    {
+      "operation": "POST inference",
+      "ms": 126.99,
+      "status": 200
+    },
+    {
+      "operation": "GET intel/CVE-2022-37434",
+      "ms": 173.99,
+      "status": 200
+    },
+    {
+      "operation": "GET projects/{id}/lab/sbom",
+      "ms": 294.95,
+      "status": 200
+    },
+    {
+      "operation": "GET projects/{id}/lab/boot",
+      "ms": 493.74,
+      "status": 200
+    },
+    {
+      "operation": "GET projects/{id}/scans/{id}/report/pdf",
+      "ms": 276.72,
+      "status": 200
+    },
+    {
+      "operation": "POST projects/{id}/scans",
+      "ms": 116.42,
+      "status": 422
+    },
+    {
+      "operation": "POST guest",
+      "ms": 99.41,
+      "status": 403
+    },
+    {
+      "operation": "POST guest",
+      "ms": 868.59,
+      "status": 201
+    },
+    {
+      "operation": "GET projects/{id}/scans/{id}",
+      "ms": 245.09,
+      "status": 404
+    }
+  ],
+  "console": [
+    {
+      "path": "/api/v1/me",
+      "message": "Failed to load resource: the server responded with a status of 401 ()"
+    }
+  ],
+  "pageErrors": [],
+  "cspPresent": true,
+  "transport": "https:",
+  "frontendTLS": "TLS 1.3",
+  "finished": "2026-11-30T10:53:25.466Z"
+}

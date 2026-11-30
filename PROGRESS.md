@@ -36,3 +36,7 @@ Published the reviewed source to the personal public repository and verified the
 ## Phase 11 hosted verification
 
 Commit add048d passed backend, frontend, source-security, demo container and research container jobs. The demo ran with PostgreSQL on a hosted Linux runner. The research job ran the fixed parser contract, static review and Cortex-M3 signature trials under the offline Compose profile. The optional VPS release job was skipped. Local Chromium also completed its guest and member workflow after restarting the development services. Phase 12 hosted API verification remains open. [Verification run](https://github.com/kote028/sentinelAI-Security-platform/actions/runs/46178274519)
+
+## Public full-stack release
+
+The Vercel workbench now uses a Free Render Docker backend and a restricted role on Neon Free PostgreSQL. Hosted Chromium exercised the guest workflow, member session rotation, findings, reports and mobile layout. Live upstream intelligence and the shared demo identity quota have separate evidence. The upstream Zephyr/MCUboot signing suite passed both keys on QEMU and the fixed parser contract measured seven of ten instrumented branches. See [hosted verification](LIVE_TEST_REPORT.md) and [Twister results](reports/emulator/zephyr-twister.json).

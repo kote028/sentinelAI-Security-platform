@@ -1,8 +1,23 @@
 # SentinelAI release verification
 
-**Public frontend verified. Hosted backend pending.** An anonymous Chromium session reached the Vercel production alias over TLS 1.3 with HTTP 200. The hosted frontend displays a recorded assessment and its PDF. Remote guest scans, authentication, database connectivity, API health and hosting resource consumption remain unverified.
+## Public full-stack deployment
 
-## Public frontend run
+Verified on November 30, 2026 using anonymous Chromium, scoped guest sessions, and a generated member account. [Live workbench](https://sentinelai-security-platform.vercel.app/) · [Backend readiness](https://sentinelai-api-w592.onrender.com/health) · [OpenAPI documentation](https://sentinelai-api-w592.onrender.com/docs)
+
+All 15 release checks passed against the Vercel frontend and Render API. A second browser journey registered a member, rotated an expired session, updated remediation status and downloaded a report. The API used the restricted Neon PostgreSQL role and Alembic revision `5788fc7a2527`. The desktop connection negotiated TLS 1.3. Chromium reported one expected HTTP 401 when checking for an existing session on the anonymous landing page and zero uncaught page errors. [Full run and individual timings](reports/hosted-qa/observations.json) · [Provider measurements and database privileges](reports/hosted-qa/provider.json)
+
+| Hosted operation | One observed request |
+| --- | ---: |
+| Database readiness | 266.39 ms |
+| Create bundled scan | 177.79 ms |
+| Read stored findings | 144.62 ms |
+| ML inference | 126.99 ms |
+| Seven signed-update scenarios | 493.74 ms |
+| PDF report | 276.72 ms |
+
+The first readiness request during rollout took 18.30 seconds. Render later reported 86,962,180 bytes of memory and 0.0459 CPU at 10:53:30 UTC. These are individual observations. The two guest sessions verified cross-project denial, restricted sample selection, CSRF origin rejection and a bounded inference request. [Desktop screenshot](reports/hosted-qa/desktop.png) · [Mobile screenshot](reports/hosted-qa/mobile.png)
+
+## Earlier frontend-only milestone
 
 Tested https://sentinelai-security-platform.vercel.app/ at 18:50 UTC on November 28, 2026. The assessment became interactive and its finding expanded in 3,531 ms in one observation. The JSON took 279 ms to fetch and compare, and the PDF took 507 ms. Both matched the local release files byte for byte. Chromium recorded zero console errors or uncaught page errors. At 390 pixels wide the page fit without horizontal document overflow. These timings describe one client and one run. [Raw evidence](reports/vercel-qa/observations.json) · [Desktop screenshot](reports/vercel-qa/desktop.png) · [Mobile screenshot](reports/vercel-qa/mobile.png)
 
@@ -63,3 +78,9 @@ With development services running, use `frontend/tests/browser.mjs` and `fronten
 GitHub Actions built the demo images, started the Compose stack, served the database-backed health endpoint, passed the Chromium journey and passed the configured critical image scan. The separate repository scan identified CVE-2026-68770 in the optional Sentence Transformers 3.4.1 dependency. The research requirements now pin 5.6.0, the scanner’s first listed fixed release. Earlier semantic evaluation measurements refer to the version recorded in the retrieval README. [Docker and source scan jobs](https://github.com/kote028/sentinelAI-Security-platform/actions/runs/46177925983)
 
 All five verification jobs passed on the updated commit add048d, including the source rescan and both Docker profiles. The optional VPS deployment job was skipped. [Complete verification run](https://github.com/kote028/sentinelAI-Security-platform/actions/runs/46178274519)
+
+## Hosted quota and upstream checks
+
+The initial bounded login-validation probe returned HTTP 422 on all eleven requests. The Render profile now shares its ten-per-minute identity budget across proxy peers in the API process. The repeated probe stopped at HTTP 429 with Retry-After of 60 seconds. During busy periods, one visitor can consume this shared demo budget. The hosted intelligence API also fetched a non-bundled CVE and returned NVD, FIRST EPSS and CISA KEV source dates. [API contract and quota observations](reports/hosted-qa/api-contract.json) · [Independent feed check](reports/live-feed-check.json)
+
+The hosted browser journey intermittently timed out waiting for a scan confirmation, and an earlier container run timed out after refreshing a member session. The backend now commits transactions before responding to clients. Browser test failures now record HTTP methods, routes and statuses for diagnosis. No credentials are included.

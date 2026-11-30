@@ -10,3 +10,5 @@ Measured with Python 3.14.10 on x86-64. Each service first ran once to warm loca
 | Validated SBOM snapshot read | 50 | 0.044 ms |
 
 Run `python -m benchmarks.measure` from the repository root to repeat on another machine. Tool availability changes the workload. No multi-client load capacity is established by these measurements. [Raw observations](../reports/benchmarks.json)
+
+Run `python -m benchmarks.parser_coverage` with matching GCC and gcov versions to instrument the bundled parser. Its 1,280 contract checks exercised all five executable lines and seven of ten instrumented branches in GCC 16.2.1. This measurement covers one function and one fixed workload. [Coverage record and input hashes](../reports/parser-coverage.json)

@@ -21,3 +21,5 @@ SentinelAI is a software-only firmware security workbench. Reviewers scan bundle
 - Trained and compared logistic regression, XGBoost and CodeBERT on held-out function families. Documented the baseline's F1 of 0.80 on ten internal examples and its zero recall on five positive external Juliet examples.
 - Verified seven signed-update scenarios in software and three Ed25519 firmware verification cases on an emulated Cortex-M3, preserving UART logs and image digests.
 - Automated desktop and mobile Chromium workflows and isolated PostgreSQL API checks covering source scans, remediation updates, session refresh and cross-tenant access denial.
+
+- Deployed the restricted workbench on Vercel, Render and Neon PostgreSQL. Verified 15 hosted acceptance checks and two MCUboot signing-key cases in QEMU on the Zephyr MPS2 AN385 target.

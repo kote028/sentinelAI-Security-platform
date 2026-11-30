@@ -1,0 +1,105 @@
+{
+  "checked_utc": "2026-11-30T10:53:56.342233+00:00",
+  "service": "sentinelai-api",
+  "resolution_seconds": 30,
+  "series": {
+    "memory": [
+      {
+        "unit": "bytes",
+        "values": [
+          {
+            "timestamp": "2026-11-30T10:52:30Z",
+            "value": 24260608
+          },
+          {
+            "timestamp": "2026-11-30T10:53:00Z",
+            "value": 86962180
+          },
+          {
+            "timestamp": "2026-11-30T10:53:30Z",
+            "value": 86962180
+          }
+        ]
+      }
+    ],
+    "memory-limit": [
+      {
+        "unit": "bytes",
+        "values": [
+          {
+            "timestamp": "2026-11-30T10:52:30Z",
+            "value": 536870900
+          }
+        ]
+      }
+    ],
+    "cpu": [
+      {
+        "unit": "cpu",
+        "values": [
+          {
+            "timestamp": "2026-11-30T10:53:00Z",
+            "value": 0.04588653
+          },
+          {
+            "timestamp": "2026-11-30T10:53:30Z",
+            "value": 0.04588653
+          }
+        ]
+      }
+    ],
+    "cpu-limit": [
+      {
+        "unit": "cpu",
+        "values": [
+          {
+            "timestamp": "2026-11-30T10:52:30Z",
+            "value": 0.15
+          }
+        ]
+      }
+    ]
+  },
+  "neon": {
+    "plan": "free",
+    "database": "neondb",
+    "runtime_role": "sentinel_app",
+    "restricted_pooled_connection_verified": true,
+    "alembic_revisions": [
+      "5788fc7a2527"
+    ],
+    "runtime_privileges": {
+      "superuser": false,
+      "create_database": false,
+      "create_role": false,
+      "create_public_schema_objects": false,
+      "users_select": true,
+      "users_insert": true
+    }
+  },
+  "deployment": {
+    "provider": "Render",
+    "plan": "free",
+    "region": "singapore",
+    "commit": "47a0746a83126c90afc83a79c5f61ec4cb13fb8d",
+    "origin": "https://sentinelai-api-w592.onrender.com",
+    "first_external_health": {
+      "status": 200,
+      "mode": "bundled-samples",
+      "elapsed_seconds": 18.302063,
+      "measurement_context": "First request while deployment was starting"
+    }
+  },
+  "remediation_deployment": {
+    "utc": "2026-11-30T10:56:44.859619+00:00",
+    "commit": "5b86736dc91313753d77c9e1bae4d780e614ca65",
+    "deploy_id": "dep-dc6lcec9v7es73dj8bag",
+    "status": "live",
+    "public_health_status": 200,
+    "public_health_elapsed_seconds": 0.413,
+    "public_health": {
+      "status": "ok",
+      "mode": "bundled-samples"
+    }
+  }
+}

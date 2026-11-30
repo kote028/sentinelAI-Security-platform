@@ -1,0 +1,11 @@
+{
+  "target": "security/fuzzing/parser.c",
+  "parser_sha256": "ec66487bd161024b68a83ed05521cbd4fcc5e59f01d90d48768a06695e4d69d2",
+  "contract_sha256": "fcf1572d25564b5abeea73d9647ae8d4a2ea645d644e79dbe534b1e5d1cb0248",
+  "gcov": "gcov (GCC) 16.2.1 20260810",
+  "checks": 1280,
+  "covered_lines": 5,
+  "executable_lines": 5,
+  "taken_branches": 7,
+  "instrumented_branches": 10
+}
