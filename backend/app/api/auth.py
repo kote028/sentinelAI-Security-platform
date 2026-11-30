@@ -16,7 +16,7 @@ from backend.app.core.database import database
 from backend.app.models.entities import Audit, LoginSession, Project, User
 
 router = APIRouter()
-DB = Annotated[Session, Depends(database)]
+DB = Annotated[Session, Depends(database, scope="function")]
 hasher = PasswordHasher(time_cost=3, memory_cost=32768, parallelism=1)
 dummy = hasher.hash(secrets.token_urlsafe(32))
 

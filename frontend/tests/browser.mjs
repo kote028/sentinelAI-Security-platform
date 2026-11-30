@@ -5,11 +5,21 @@ import { chromium } from "playwright";
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
 });
+const failures = [];
+function capture(page) {
+  page.on("response", response => {
+    if (response.status() >= 400) {
+      const path = new URL(response.url()).pathname.replace(/[0-9a-f-]{36}/gi, "{id}");
+      failures.push({ method: response.request().method(), path, status: response.status() });
+    }
+  });
+}
 try {
   const page = await browser.newPage({
     viewport: { width: 1440, height: 1024 },
     deviceScaleFactor: 1,
   });
+  capture(page);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(process.env.FRONTEND_URL || "http://127.0.0.1:5173");
@@ -59,6 +69,7 @@ try {
     false,
   );
   const member = await browser.newPage();
+  capture(member);
   member.on("pageerror", (e) => errors.push(e.message));
   await member.goto(process.env.FRONTEND_URL || "http://127.0.0.1:5173");
   await member.getByRole("button", { name: "Create an account" }).click();
@@ -77,6 +88,9 @@ try {
   console.log(
     "PASS guest scan, evidence inspection, remediation, report download, boot scenarios, second scan, mobile navigation and expired member session rotation.",
   );
+} catch (error) {
+  console.error("HTTP diagnostics", JSON.stringify(failures));
+  throw error;
 } finally {
   await browser.close();
 }
