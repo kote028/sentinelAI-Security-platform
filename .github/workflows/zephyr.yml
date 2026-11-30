@@ -1,0 +1,44 @@
+name: Verify Zephyr MCUboot signing keys
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  signed-boot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/checkout@v4
+        with:
+          repository: zephyrproject-rtos/zephyr
+          ref: add26c03d61f469481fefca6256da82a3aff831a
+          path: west-workspace/zephyr
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install the ARM SDK and pinned west modules
+        working-directory: west-workspace
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ninja-build device-tree-compiler gperf libglib2.0-0t64 libpixman-1-0 libslirp0
+          python -m pip install west
+          west init -l zephyr
+          west update -o=--depth=1 -n cmsis cmsis_6 mcuboot mbedtls tf-psa-crypto
+          python -m pip install -r zephyr/scripts/requirements.txt -r bootloader/mcuboot/scripts/requirements.txt
+          west sdk install --gnu-toolchains arm-zephyr-eabi
+      - name: Boot both signed images under QEMU
+        run: |
+          export ZEPHYR_BASE="$GITHUB_WORKSPACE/west-workspace/zephyr"
+          python -m firmware_lab.emulator.run
+      - name: Preserve Twister results and UART evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mcuboot-verification
+          path: |
+            /tmp/sentinel-qemu-*/twister.json
+            /tmp/sentinel-qemu-*/twister.log
+            /tmp/sentinel-qemu-*/**/handler.log
+            /tmp/sentinel-qemu-*/**/device.log
+          retention-days: 2
