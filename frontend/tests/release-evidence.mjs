@@ -83,6 +83,11 @@ try {
     run.cspPresent = Boolean(res.headers()["content-security-policy"]);
     if (process.env.QA_DEV_SERVER !== "true") assert.ok(run.cspPresent);
     run.transport = new URL(page.url()).protocol;
+    if (frontend.protocol === "https:") {
+      const details = await res.securityDetails();
+      assert.ok(details?.protocol.startsWith("TLS"));
+      run.frontendTLS = details.protocol;
+    }
   });
   await check("Guest workflow and responsive layout", async () => {
     await page.getByRole("button", { name: "Open demo workspace" }).click();
@@ -115,6 +120,14 @@ try {
   });
   await check("Guest project", async () => {
     await call(a, "POST", "guest", 201);
+    const cookies = (await a.storageState()).cookies;
+    const session = cookies.find((cookie) => cookie.name === "session");
+    assert.ok(session?.httpOnly);
+    assert.equal(session.sameSite, "Strict");
+    assert.equal(session.path, "/api");
+    assert.equal(session.domain, api.hostname);
+    if (api.protocol === "https:") assert.ok(session.secure);
+    assert.ok(!cookies.some((cookie) => cookie.name === "refresh"));
     project = (await (await call(a, "GET", "projects", 200)).json())[0].id;
   });
   await check("Bundled scan and stored evidence", async () => {
